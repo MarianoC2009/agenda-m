@@ -47,7 +47,9 @@ nav .in{display:flex;justify-content:space-around;max-width:700px;margin:0 auto}
 .mon h3{margin:0 0 calc(var(--fs) * .3);text-align:center;font-size:calc(var(--fs) * 1.1);font-weight:900;line-height:1.2}
 .wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr)) var(--lw);align-items:center;margin-top:calc(var(--fs) * .25);position:relative}
 .wk.h{font-size:calc(var(--fs) * .8);font-weight:800;color:var(--soft);text-align:center}
-.band{position:absolute;top:0;bottom:0;border-radius:calc(var(--fs) * .55)}
+.band{position:absolute;top:0;bottom:0;border-radius:calc(var(--fs) * .55);background:var(--c)}
+.strk{position:absolute;top:calc(50% - var(--fs) * .2);height:max(2px,calc(var(--fs) * .22));background:var(--c);border-radius:9px;z-index:2;pointer-events:none}
+.undl{position:absolute;bottom:0;height:max(2.5px,calc(var(--fs) * .3));background:var(--c);border-radius:9px;z-index:1;pointer-events:none}
 .lt{position:relative;font-weight:900;font-size:calc(var(--fs) * .85);text-align:center;line-height:1}
 .lt.mine{color:#fff}
 .dd{position:relative;text-align:center;font-weight:800;font-size:var(--fs);line-height:1;padding:calc(var(--fs) * .15) 0 calc(var(--fs) * .3)}
@@ -141,6 +143,32 @@ nav .in{display:flex;justify-content:space-around;max-width:700px;margin:0 auto}
 .cat input[type=color]{width:44px;height:40px;border:0;padding:0;background:none;border-radius:10px}
 .tgl{display:flex!important;align-items:center;justify-content:space-between;gap:10px;color:var(--ink)!important;font-size:15px!important}
 .tgl input{width:22px;height:22px}
+.sl{font-size:13px;font-weight:800;color:var(--soft);margin-bottom:3px}
+.rg{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center}
+.rg>span{font-weight:900;color:var(--soft)}
+.rg button{background:var(--sub);border-radius:12px;padding:6px 10px;font-weight:900;font-size:16px;text-align:start;border:2px solid transparent;min-height:52px}
+.rg button small{display:block;font-size:11px;color:var(--soft);font-weight:800}
+.rg button.on{border-color:var(--ink)}
+.hint{margin:-2px 2px;font-size:13px;font-weight:800;color:var(--soft)}
+.pk{background:var(--bg);border-radius:14px;padding:8px}
+.pkh{display:flex;align-items:center;justify-content:space-between;font-size:16px}
+.pkh button{min-width:44px;min-height:40px;font-size:20px;font-weight:900;border-radius:10px}
+.pkg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px 0;text-align:center}
+.pkw{font-size:11px;font-weight:800;color:var(--soft)}
+.pkg button{min-height:40px;font-weight:800;font-size:15px}
+.pkg button.in{background:color-mix(in srgb,var(--c) 28%,transparent)}
+.pkg button.edge{background:var(--c);color:#fff;border-radius:10px}
+.pkg button.tk{text-decoration:underline 2px}
+.sw{display:inline-grid;place-items:center;width:30px;height:22px;border-radius:6px;font-size:11px;font-weight:900;position:relative}
+.sw.fill{background:var(--c);color:#fff}
+.sw.strike:after{content:"";position:absolute;left:2px;right:2px;top:50%;height:3px;margin-top:-1.5px;background:var(--c);border-radius:3px}
+.sw.under:after{content:"";position:absolute;left:2px;right:2px;bottom:0;height:4px;background:var(--c);border-radius:3px}
+.cols{display:flex;flex-wrap:wrap;gap:8px}
+.cols button,.cols .cc{width:36px;height:36px;border-radius:50%;background:var(--c);border:3px solid var(--card);box-shadow:0 0 0 2px var(--hl);display:grid;place-items:center;color:#fff;font-weight:900;font-style:normal;position:relative;cursor:pointer;font-size:18px}
+.cols .cc{background:conic-gradient(#e53935,#f9a825,#3cc84a,#1a9be8,#8e5cd9,#e53935);text-shadow:0 1px 2px #0008}
+.cols .cc input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.cols .on{box-shadow:0 0 0 3px var(--ink)}
+.cols i{font-style:normal;font-size:13px}
 #veil{position:fixed;inset:0;background:#0004;z-index:19;display:none}#veil.on{display:block}
 #login{position:fixed;inset:0;z-index:30;background:var(--bg);display:grid;place-items:center;padding:20px}
 #login[hidden]{display:none}
@@ -178,7 +206,7 @@ nav .in{display:flex;justify-content:space-around;max-width:700px;margin:0 auto}
 <script src="config.js"></script>
 <script>
 {
-const APPV='20261220190840';
+const APPV='20261220194829';
 const CFG=window.AGENDA||{};
 const $=id=>document.getElementById(id);
 const MES=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'],WS=['dom','lun','mar','mié','jue','vie','sáb'],WL=['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
@@ -211,6 +239,8 @@ function syncColors(){const r=document.documentElement;for(const l of ['A','N','
 
 /* ---------- ayudantes de agenda ---------- */
 const catC=c=>(D.cats[c]||{c:'#888'}).c, catN=c=>(D.cats[c]||{n:''}).n;
+const pcol=x=>x.col||catC(x.cat);
+const perAll=k=>D.per.filter(p=>k>=p.a&&k<=p.b).sort((x,y)=>x.a.localeCompare(y.a));
 const perOf=k=>D.per.filter(p=>k>=p.a&&k<=p.b).sort((x,y)=>x.a.localeCompare(y.a))[0];
 const evOf=k=>D.ev[k]||[];
 const fmtR=p=>{const a=P(p.a),b=P(p.b);return p.a===p.b?`${a.getDate()}/${a.getMonth()+1}`:`${a.getDate()}/${a.getMonth()+1} al ${b.getDate()}/${b.getMonth()+1}`};
@@ -257,13 +287,15 @@ const rangeM=()=>{const ms=months(),[y0,m0]=ms[0],[y1,m1]=ms.at(-1);return [K(ne
 
 function month(y,m){const f=new Date(y,m,1),l=new Date(y,m+1,0),tk=todayK(),cur=new Date();
  let h=`<div class="mon${cur.getFullYear()===y&&cur.getMonth()===m?' cur':''}" data-go="${y*12+m}"><h3>${MES[m].toUpperCase()} ${y}</h3><div class="wk h">${'LMXJVSD'.split('').map(x=>`<span>${x}</span>`).join('')}<span></span></div>`;
- for(let w=monday(f);w<=l;w=add(w,7)){const own=momWeek(w),cols=[],ks=[];
-  for(let i=0;i<7;i++){const d=add(w,i),k=K(d);ks.push(k);if(d.getMonth()!==m){cols.push(null);continue}const p=perOf(k);cols.push(p?catC(p.cat):momOf(k)==='M'?'var(--M)':null)}
-  const mine=own==='M';h+='<div class="wk">';
-  for(let i=0;i<7;){const c=cols[i];let j=i;while(j<7&&cols[j]===c)j++;if(c){const toEnd=j===7&&mine&&c==='var(--M)';h+=`<span class="band" style="background:${c};left:calc(${i} * (100% - var(--lw)) / 7);right:${toEnd?'0px':`calc(100% - ${j} * (100% - var(--lw)) / 7)`}"></span>`}i=j}
-  if(mine&&cols[6]!=='var(--M)')h+=`<span class="band" style="background:var(--M);right:0;width:var(--lw)"></span>`;
-  for(let i=0;i<7;i++){const d=add(w,i),k=ks[i];if(d.getMonth()!==m){h+='<span></span>';continue}const ev=evOf(k),mc=momEv(k).length,r=mc?'var(--mom)':ev.length?catC(ev[0].cat):null;
-   h+=`<span class="dd${cols[i]?' on':''}${r?' ring':''}${k===tk?' today':''}${U.n==='1'&&k===U.sel?' sel':''}" data-day="${k}" style="${r?'--r:'+r:''}"><span class="num">${d.getDate()}</span></span>`}
+ const runs=(arr,cls,toEnd)=>{let x='';for(let i=0;i<7;){const c=arr[i];let j=i;while(j<7&&arr[j]===c)j++;if(c){const te=toEnd&&j===7&&c==='var(--M)';x+=`<span class="${cls}" style="--c:${c};left:calc(${i} * (100% - var(--lw)) / 7);right:${te?'0px':`calc(100% - ${j} * (100% - var(--lw)) / 7)`}"></span>`}i=j}return x};
+ for(let w=monday(f);w<=l;w=add(w,7)){const own=momWeek(w),fill=[],strk=[],und=[],ks=[];
+  for(let i=0;i<7;i++){const d=add(w,i),k=K(d);ks.push(k);if(d.getMonth()!==m){fill.push(null);strk.push(null);und.push(null);continue}const ps=perAll(k),pf=ps.find(p=>!p.st||p.st==='fill'),pt=ps.find(p=>p.st==='strike'),pu=ps.find(p=>p.st==='under');
+   fill.push(pf?pcol(pf):momOf(k)==='M'?'var(--M)':null);strk.push(pt?pcol(pt):null);und.push(pu?pcol(pu):null)}
+  const mine=own==='M';h+='<div class="wk">'+runs(fill,'band',mine);
+  if(mine&&fill[6]!=='var(--M)')h+=`<span class="band" style="background:var(--M);right:0;width:var(--lw)"></span>`;
+  h+=runs(und,'undl')+runs(strk,'strk');
+  for(let i=0;i<7;i++){const d=add(w,i),k=ks[i];if(d.getMonth()!==m){h+='<span></span>';continue}const ev=evOf(k),mc=momEv(k).length,r=mc?'var(--mom)':ev.length?pcol(ev[0]):null;
+   h+=`<span class="dd${fill[i]?' on':''}${r?' ring':''}${k===tk?' today':''}${U.n==='1'&&k===U.sel?' sel':''}" data-day="${k}" style="${r?'--r:'+r:''}"><span class="num">${d.getDate()}</span></span>`}
   h+=own?`<span class="lt${mine?' mine':''}" style="${mine?'':'color:'+per(own).c}" title="Mamá con ${esc(per(own).n)}">${esc(per(own).l||own)}</span>`:'<span></span>';h+='</div>'}
  return h+'</div>'}
 function cal(o={}){const ms=o.ms||months(),c=o.cols||cols(),W=($('scr').clientWidth||innerWidth)-20,cw=W/c;
@@ -273,8 +305,8 @@ function cal(o={}){const ms=o.ms||months(),c=o.cols||cols(),W=($('scr').clientWi
 
 /* filas de lista: [fecha, html, color, clase, abrir] */
 function rowsFor(a,b,o={}){const R=[];
- D.per.forEach(p=>{if(p.b<a||p.a>b)return;R.push([p.a<a?a:p.a,`<b>${esc(p.t||catN(p.cat))}</b> · ${fmtR(p)}`,catC(p.cat),'per','p:'+p.id])});
- for(const k in D.ev)if(k>=a&&k<=b)D.ev[k].forEach(e=>R.push([k,`${e.t?`<b>${e.t}${e.e?'–'+e.e:''}</b> `:''}${esc(e.x)}`,catC(e.cat),'','e:'+k+':'+e.id]));
+ D.per.forEach(p=>{if(p.b<a||p.a>b)return;R.push([p.a<a?a:p.a,`<b>${esc(p.t||catN(p.cat))}</b> · ${fmtR(p)}`,pcol(p),'per','p:'+p.id])});
+ for(const k in D.ev)if(k>=a&&k<=b)D.ev[k].forEach(e=>R.push([k,`${e.t?`<b>${e.t}${e.e?'–'+e.e:''}</b> `:''}${esc(e.x)}`,pcol(e),'','e:'+k+':'+e.id]));
  if(PF.momc)for(const k in (M.events||{}))if(k>=a&&k<=b)(M.events[k]||[]).forEach(e=>R.push([k,`${e.t?`<b>${esc(e.t)}</b> `:''}Mamá: ${esc(e.x)}`,'var(--mom)','mom','']));
  if(o.mom!==false){for(let w=monday(P(a));K(w)<=b;w=add(w,7))if(momWeek(w)==='M'){const k=K(w)<a?a:K(w);R.push([k,'<b>Semana con mamá</b>','var(--M)','mom',''])}}
  return R.sort((x,y)=>x[0].localeCompare(y[0])||(x[3]==='per'?-1:0))}
@@ -288,8 +320,8 @@ function line(){const [a,b]=rangeM(),R=rowsFor(a,b);let h='<div class="tlw"><div
  if(!R.length)h+='<p class="empty" style="grid-column:1/-1">Nada apuntado en estos meses.</p>';return h+'</div></div>'}
 function yline(){let h='<div class="ybar">';months().forEach(([y,m])=>{const days=new Date(y,m+1,0).getDate(),pre=y+'-'+pad(m+1);let bars='';
  for(let d=1;d<=days;d++){if(momOf(pre+'-'+pad(d))==='M')bars+=`<i class="m" style="--c:var(--M);left:${(d-1)/days*100}%;width:${100/days+.4}%"></i>`}
- D.per.forEach(p=>{if(p.b<pre+'-01'||p.a>pre+'-31')return;const a=p.a<pre+'-01'?1:+p.a.slice(8),b=p.b.slice(0,7)>pre?days:+p.b.slice(8);bars+=`<i style="--c:${catC(p.cat)};left:${(a-1)/days*100}%;width:${(b-a+1)/days*100}%"></i>`});
- for(const k in D.ev)if(k.startsWith(pre)&&D.ev[k].length){const d=+k.slice(8);bars+=`<i style="--c:${catC(D.ev[k][0].cat)};left:${(d-1)/days*100}%;width:4px;border-radius:2px;opacity:.85"></i>`}
+ D.per.forEach(p=>{if(p.b<pre+'-01'||p.a>pre+'-31')return;const a=p.a<pre+'-01'?1:+p.a.slice(8),b=p.b.slice(0,7)>pre?days:+p.b.slice(8);bars+=`<i style="--c:${pcol(p)};left:${(a-1)/days*100}%;width:${(b-a+1)/days*100}%"></i>`});
+ for(const k in D.ev)if(k.startsWith(pre)&&D.ev[k].length){const d=+k.slice(8);bars+=`<i style="--c:${pcol(D.ev[k][0])};left:${(d-1)/days*100}%;width:4px;border-radius:2px;opacity:.85"></i>`}
  h+=`<div class="yr2" data-go="${y*12+m}"><span>${MES[m].slice(0,3)} ${String(y).slice(2)}</span><span class="tr">${bars}</span></div>`});
  return h+`<div class="lg">${Object.values(D.cats).map(c=>`<span style="--c:${c.c}">${esc(c.n)}</span>`).join('')}<span style="--c:var(--M)">Semana con mamá</span></div></div>`}
 function sum(){const [a,b]=rangeM();let vac=0,plans=0,mc=0,mw=0;
@@ -297,27 +329,27 @@ function sum(){const [a,b]=rangeM();let vac=0,plans=0,mc=0,mw=0;
  for(const k in D.ev)if(k>=a&&k<=b)plans+=D.ev[k].length;for(const k in (M.events||{}))if(k>=a&&k<=b)mc+=M.events[k].length;
  for(let w=monday(P(a));K(w)<=b;w=add(w,7))if(momWeek(w)==='M')mw++;
  return `<div class="sum"><div class="st" style="--c:${catC('vac')}"><b>${vac}</b><span>días de ${esc(catN('vac').toLowerCase())}</span></div><div class="st" style="--c:var(--M)"><b>${mw}</b><span>semanas con mamá</span></div><div class="st" style="--c:${catC('pers')}"><b>${plans}</b><span>planes apuntados</span></div><div class="st" style="--c:var(--mom)"><b>${mc}</b><span>citas de mamá</span></div></div>`+cal({small:true})}
-const perL=()=>{const [a,b]=rangeM();return listOf(D.per.filter(p=>!(p.b<a||p.a>b)).sort((x,y)=>x.a.localeCompare(y.a)).map(p=>[p.a,`<b>${esc(p.t||catN(p.cat))}</b> · ${fmtR(p)}`,catC(p.cat),'per','p:'+p.id]),'','No hay periodos en estos meses. Toca + y elige Periodo.')};
+const perL=()=>{const [a,b]=rangeM();return listOf(D.per.filter(p=>!(p.b<a||p.a>b)).sort((x,y)=>x.a.localeCompare(y.a)).map(p=>[p.a,`<b>${esc(p.t||catN(p.cat))}</b> · ${fmtR(p)}`,pcol(p),'per','p:'+p.id]),'','No hay periodos en estos meses. Toca + y elige Periodo.')};
 const nextL=()=>{const t=todayK(),R=rowsFor(t,K(add(new Date(),400)),{mom:false}).slice(0,8);return cal()+listOf(R,'Lo próximo','No tienes nada próximo apuntado.')};
 /* semana */
 const weekDays=()=>{const m=monday(P(U.sel));return [...Array(7)].map((_,i)=>add(m,i))};
-function wrows(){const tk=todayK();const ds=weekDays();let h='<div class="wr">'+ds.map(d=>{const k=K(d),p=perOf(k),ev=evOf(k),mc=momEv(k),o=momOf(k);const c=p?catC(p.cat):'transparent';
- return `<button class="wd${k===tk?' today':''}" style="--c:${c}" data-day="${k}"><span class="bar"></span><span class="d"><small>${WS[d.getDay()]}</small>${d.getDate()}</span><span class="e">${p?`<span class="pb">${esc(p.t||catN(p.cat))}</span>`:''}${ev.map(e=>`<span style="--c:${catC(e.cat)}">${e.t?e.t+' ':''}${esc(e.x)}</span>`).join('')}${mc.map(e=>`<span style="--c:var(--mom)">${e.t?esc(e.t)+' ':''}Mamá: ${esc(e.x)}</span>`).join('')}</span>${o==='M'?'<span class="mm" style="--c:var(--M)">M</span>':''}</button>`}).join('')+'</div>';
+function wrows(){const tk=todayK();const ds=weekDays();let h='<div class="wr">'+ds.map(d=>{const k=K(d),p=perOf(k),ev=evOf(k),mc=momEv(k),o=momOf(k);const c=p?pcol(p):'transparent';
+ return `<button class="wd${k===tk?' today':''}" style="--c:${c}" data-day="${k}"><span class="bar"></span><span class="d"><small>${WS[d.getDay()]}</small>${d.getDate()}</span><span class="e">${p?`<span class="pb">${esc(p.t||catN(p.cat))}</span>`:''}${ev.map(e=>`<span style="--c:${pcol(e)}">${e.t?e.t+' ':''}${esc(e.x)}</span>`).join('')}${mc.map(e=>`<span style="--c:var(--mom)">${e.t?esc(e.t)+' ':''}Mamá: ${esc(e.x)}</span>`).join('')}</span>${o==='M'?'<span class="mm" style="--c:var(--M)">M</span>':''}</button>`}).join('')+'</div>';
  const o=momWeek(ds[0]);if(o)h+=`<div class="list"><h4>Esta semana mamá está con ${o==='M'?'contigo':esc(per(o).n)}</h4></div>`;return h}
 const H0=7,H1=23;
 function hgrid(ds){const tk=todayK(),hh=ds.length===1?44:34;let h=`<div class="hg" style="--cols:${ds.length};--hh:${hh}px">`;
  h+='<div class="hrow"><span></span>'+ds.map(d=>`<span class="hh${K(d)===tk?' today':''}" data-day="${K(d)}"><small>${WS[d.getDay()]}</small>${d.getDate()}</span>`).join('')+'</div>';
- h+='<div class="hrow"><span></span>'+ds.map(d=>{const k=K(d),p=perOf(k);let x='';if(p)x+=`<span style="--c:${catC(p.cat)}" data-open="p:${p.id}">${esc(p.t||catN(p.cat))}</span>`;if(momOf(k)==='M'&&ds.length===1)x+='<span style="--c:var(--M)">Con mamá</span>';evOf(k).filter(e=>!e.t).forEach(e=>x+=`<span style="--c:${catC(e.cat)}" data-open="e:${k}:${e.id}">${esc(e.x)}</span>`);momEv(k).filter(e=>!e.t).forEach(e=>x+=`<span style="--c:var(--mom)">Mamá: ${esc(e.x)}</span>`);return `<span class="ad">${x}</span>`}).join('')+'</div>';
+ h+='<div class="hrow"><span></span>'+ds.map(d=>{const k=K(d),p=perOf(k);let x='';if(p)x+=`<span style="--c:${pcol(p)}" data-open="p:${p.id}">${esc(p.t||catN(p.cat))}</span>`;if(momOf(k)==='M'&&ds.length===1)x+='<span style="--c:var(--M)">Con mamá</span>';evOf(k).filter(e=>!e.t).forEach(e=>x+=`<span style="--c:${pcol(e)}" data-open="e:${k}:${e.id}">${esc(e.x)}</span>`);momEv(k).filter(e=>!e.t).forEach(e=>x+=`<span style="--c:var(--mom)">Mamá: ${esc(e.x)}</span>`);return `<span class="ad">${x}</span>`}).join('')+'</div>';
  h+='<div class="grid">';for(let i=H0;i<H1;i++)h+=`<div class="hrow"><span class="tc">${i}</span>${'<span class="tc"></span>'.repeat(ds.length)}</div>`;
  const tm=t=>{const [a,b]=t.split(':').map(Number);return a+b/60},col=i=>`calc(30px + ${i} * (100% - 30px) / ${ds.length} + 1px)`,w=`calc((100% - 30px) / ${ds.length} - 3px)`,top=x=>(Math.max(H0,Math.min(H1,x))-H0)*hh;
  ds.forEach((d,i)=>{const k=K(d);
-  evOf(k).filter(e=>e.t).forEach(e=>{const s=tm(e.t),f=e.e?Math.max(tm(e.e),s+.5):s+1;h+=`<button class="ev" style="--c:${catC(e.cat)};left:${col(i)};width:${w};top:${top(s)}px;height:${Math.max(18,top(f)-top(s)-2)}px" data-open="e:${k}:${e.id}">${e.t} ${esc(e.x)}</button>`});
+  evOf(k).filter(e=>e.t).forEach(e=>{const s=tm(e.t),f=e.e?Math.max(tm(e.e),s+.5):s+1;h+=`<button class="ev" style="--c:${pcol(e)};left:${col(i)};width:${w};top:${top(s)}px;height:${Math.max(18,top(f)-top(s)-2)}px" data-open="e:${k}:${e.id}">${e.t} ${esc(e.x)}</button>`});
   momEv(k).filter(e=>e.t&&/^\d\d?:\d\d$/.test(e.t)).forEach(e=>{const s=tm(e.t);h+=`<span class="ev" style="--c:var(--mom);left:${col(i)};width:${w};top:${top(s)}px;height:${hh-2}px">${esc(e.t)} Mamá: ${esc(e.x)}</span>`});
   if(k===tk){const n=new Date(),x=n.getHours()+n.getMinutes()/60;if(x>=H0&&x<=H1)h+=`<span class="now" style="left:${col(i)};width:${w};top:${top(x)}px"></span>`}});
  return h+'</div></div>'}
 const wlist=()=>{const ds=weekDays();return listOf(rowsFor(K(ds[0]),K(ds[6]),{mom:false}),`Semana del ${ds[0].getDate()} al ${ds[6].getDate()}`,'Nada apuntado esta semana.')};
 function dhead(){const d=P(U.sel),k=U.sel,o=momOf(k),mc=momEv(k).length,n=evOf(k).length,p=perOf(k);
- return `<div class="dhead"><h3>${WL[d.getDay()]}, ${d.getDate()} de ${MES[d.getMonth()].toLowerCase()}</h3><div class="pills">${o?`<span style="--c:${per(o).c}">Mamá: ${o==='M'?'contigo':esc(per(o).n)}</span>`:''}${p?`<span style="--c:${catC(p.cat)}">${esc(p.t||catN(p.cat))}</span>`:''}${n?`<span style="--c:${catC('pers')}">${n} ${n===1?'plan':'planes'}</span>`:''}${mc?`<span style="--c:var(--mom)">${mc} ${mc===1?'cita':'citas'} de mamá</span>`:''}</div></div>`}
+ return `<div class="dhead"><h3>${WL[d.getDay()]}, ${d.getDate()} de ${MES[d.getMonth()].toLowerCase()}</h3><div class="pills">${o?`<span style="--c:${per(o).c}">Mamá: ${o==='M'?'contigo':esc(per(o).n)}</span>`:''}${p?`<span style="--c:${pcol(p)}">${esc(p.t||catN(p.cat))}</span>`:''}${n?`<span style="--c:${catC('pers')}">${n} ${n===1?'plan':'planes'}</span>`:''}${mc?`<span style="--c:var(--mom)">${mc} ${mc===1?'cita':'citas'} de mamá</span>`:''}</div></div>`}
 const dlist=()=>dhead()+listOf(rowsFor(U.sel,U.sel,{mom:false}),'Hoy'.replace('Hoy',U.sel===todayK()?'Hoy':'Este día'),'Nada apuntado este día. Toca + para añadir.');
 const dnote=()=>dhead()+`<div class="notes"><textarea id="nt" placeholder="Escribe aquí lo que quieras recordar de este día.">${esc(D.notes[U.sel]||'')}</textarea><p>Se guarda sola mientras escribes.</p></div>`;
 /* calendario continuo: los meses se desplazan fila a fila, como en Ekipo ML */
@@ -372,29 +404,46 @@ function openSheet(id){document.querySelectorAll('.sheet.open').forEach(s=>s.cla
 function closeSheets(){document.querySelectorAll('.sheet.open').forEach(s=>s.classList.remove('open'));veil.classList.remove('on')}
 veil.onclick=closeSheets;addEventListener('keydown',e=>{if(e.key==='Escape')closeSheets()});
 let ED=null;
-function openEd(ref){const def=U.n==='d'||U.n==='w'?U.sel:(()=>{const t=todayK(),[a,b]=multi()?rangeM():[t,t];return t>=a&&t<=b?t:a})();
- if(!ref)ED={kind:'e',id:null,k:def,t:'',e:'',x:'',cat:'pers',a:def,b:def};
- else if(ref.startsWith('p:')){const p=D.per.find(x=>x.id===ref.slice(2));if(!p)return;ED={kind:'p',id:p.id,a:p.a,b:p.b,x:p.t||'',cat:p.cat,k:p.a,t:'',e:''}}
- else{const [,k,id]=ref.split(':'),ev=evOf(k).find(x=>x.id===id);if(!ev)return;ED={kind:'e',id,ok:k,k,t:ev.t||'',e:ev.e||'',x:ev.x||'',cat:ev.cat,a:k,b:k}}
- drawEd();openSheet('ed');setTimeout(()=>{const x=$('edx');if(x&&!ED.id)x.focus()},250)}
-function drawEd(){const p=ED.kind==='p';
+const PAL=['#3d5afe','#1a9be8','#14a39a','#3cc84a','#f9a825','#f47a2a','#e53935','#e5397b','#8e5cd9','#6d4c41','#546e7a','#212121'];
+const STY=[['fill','Relleno'],['strike','Tachado'],['under','Subrayado']];
+function openEd(ref){const fromDay=U.n==='d'||U.n==='w',def=fromDay?U.sel:(()=>{const t=todayK(),[a,b]=multi()?rangeM():[t,t];return t>=a&&t<=b?t:a})();
+ const pm=k=>{const d=P(k);return d.getFullYear()*12+d.getMonth()};
+ if(!ref)ED={kind:'e',id:null,k:def,t:'',e:'',x:'',cat:'pers',col:'',st:'fill',a:fromDay?def:null,b:null,pm:pm(def)};
+ else if(ref.startsWith('p:')){const p=D.per.find(x=>x.id===ref.slice(2));if(!p)return;ED={kind:'p',id:p.id,a:p.a,b:p.b,x:p.t||'',cat:p.cat,col:p.col||'',st:p.st||'fill',k:p.a,t:'',e:'',pm:pm(p.a)}}
+ else{const [,k,id]=ref.split(':'),ev=evOf(k).find(x=>x.id===id);if(!ev)return;ED={kind:'e',id,ok:k,k,t:ev.t||'',e:ev.e||'',x:ev.x||'',cat:ev.cat,col:ev.col||'',st:'fill',a:k,b:k,pm:pm(k)}}
+ drawEd();openSheet('ed');setTimeout(()=>{const x=$('edx');if(x&&!ED.id&&ED.kind==='e')x.focus()},250)}
+const dshort=k=>{if(!k)return '—';const d=P(k);return `${WS[d.getDay()]} ${d.getDate()} ${MES[d.getMonth()].slice(0,3).toLowerCase()}`};
+function picker(){const y=Math.floor(ED.pm/12),m=ED.pm%12,f=new Date(y,m,1),l=new Date(y,m+1,0),tk=todayK(),c=ED.col||catC(ED.cat);let h=`<div class="pk" style="--c:${c}"><div class="pkh"><button data-pm="-1" aria-label="Mes anterior">‹</button><b>${MES[m]} ${y}</b><button data-pm="1" aria-label="Mes siguiente">›</button></div><div class="pkg">${'LMXJVSD'.split('').map(x=>`<span class="pkw">${x}</span>`).join('')}`;
+ for(let i=0;i<(f.getDay()+6)%7;i++)h+='<span></span>';
+ for(let d=1;d<=l.getDate();d++){const k=K(new Date(y,m,d)),b=ED.b||ED.a,inr=ED.a&&k>=ED.a&&k<=b,ed=k===ED.a||k===ED.b;h+=`<button data-pk="${k}" class="${inr?'in':''}${ed?' edge':''}${k===tk?' tk':''}">${d}</button>`}
+ return h+'</div></div>'}
+function drawEd(){const p=ED.kind==='p',c=ED.col||catC(ED.cat),y0=ED.pm;
  $('edin').innerHTML=`<h3>${ED.id?(p?'Editar periodo':'Editar plan'):'Añadir'}</h3>
  ${ED.id?'':`<div class="seg" id="edk"><button data-k="e" aria-pressed="${!p}">Plan</button><button data-k="p" aria-pressed="${p}">Periodo de varios días</button></div>`}
  <label>${p?'Qué es (vacaciones, turno…)':'Qué'}<input type="text" id="edx" value="${esc(ED.x)}" placeholder="${p?'Vacaciones de verano':'Cena con amigos'}" maxlength="120"></label>
- ${p?`<div class="two"><label>Desde<input type="date" id="eda" value="${ED.a}"></label><label>Hasta<input type="date" id="edb" value="${ED.b}"></label></div>`
+ ${p?`<div class="rg"><button data-pick="a" class="${!ED.a||ED.b?'':''}${ED.pick!=='b'?' on':''}"><small>Inicio</small>${dshort(ED.a)}</button><span>→</span><button data-pick="b" class="${ED.pick==='b'?'on':''}"><small>Fin</small>${dshort(ED.b)}</button></div>
+   <p class="hint">${!ED.a||ED.pick!=='b'?'Toca el día de inicio':'Ahora toca el día de fin'}</p>${picker()}`
    :`<label>Día<input type="date" id="edd" value="${ED.k}"></label><div class="two"><label>Hora (opcional)<input type="time" id="edt" value="${ED.t}"></label><label>Hasta (opcional)<input type="time" id="ede" value="${ED.e}"></label></div>`}
- <div><div style="font-size:13px;font-weight:800;color:var(--soft);margin-bottom:3px">Tipo</div><div class="seg" id="edc">${Object.entries(D.cats).map(([k,c])=>`<button data-c="${k}" aria-pressed="${k===ED.cat}" style="--c:${c.c}"><i></i>${esc(c.n)}</button>`).join('')}</div></div>
+ <div><div class="sl">Tipo</div><div class="seg" id="edc">${Object.entries(D.cats).map(([k,cc])=>`<button data-c="${k}" aria-pressed="${k===ED.cat}" style="--c:${cc.c}"><i></i>${esc(cc.n)}</button>`).join('')}</div></div>
+ ${p?`<div><div class="sl">Cómo se marca</div><div class="seg">${STY.map(([k,t])=>`<button data-st="${k}" aria-pressed="${ED.st===k}"><span class="sw ${k}" style="--c:${c}">12</span>${t}</button>`).join('')}</div></div>`:''}
+ <div><div class="sl">Color</div><div class="cols"><button data-col="" class="${ED.col?'':'on'}" style="--c:${catC(ED.cat)}" title="Color del tipo" aria-label="Color del tipo"><i>T</i></button>${PAL.map(x=>`<button data-col="${x}" class="${ED.col===x?'on':''}" style="--c:${x}" aria-label="Color ${x}"></button>`).join('')}<label class="cc${ED.col&&!PAL.includes(ED.col)?' on':''}" style="--c:${ED.col&&!PAL.includes(ED.col)?ED.col:'#fff'}" title="Otro color">+<input type="color" id="edcol" value="${ED.col||c}"></label></div></div>
  <div class="acts"><button class="go" id="edok">Guardar</button>${ED.id?'<button class="del" id="eddel">Borrar</button>':''}<button id="edno">Cancelar</button></div><p id="edm" class="empty" role="status"></p>`}
-function readEd(){const g=id=>$(id)?$(id).value:'';ED.x=g('edx');if(ED.kind==='p'){ED.a=g('eda')||ED.a;ED.b=g('edb')||ED.b}else{ED.k=g('edd')||ED.k;ED.t=g('edt');ED.e=g('ede')}}
+function readEd(){const g=id=>$(id)?$(id).value:'';ED.x=g('edx');if(ED.kind!=='p'){ED.k=g('edd')||ED.k;ED.t=g('edt');ED.e=g('ede')}}
+$('edin').addEventListener('input',e=>{if(e.target.id==='edcol'){readEd();ED.col=e.target.value;drawEd()}});
 $('edin').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
- if(t.dataset.k){readEd();ED.kind=t.dataset.k;if(ED.kind==='p'){ED.a=ED.k;if(ED.b<ED.a)ED.b=ED.a;if(ED.cat==='pers')ED.cat='vac'}else{ED.k=ED.a;if(ED.cat==='vac')ED.cat='pers'}drawEd();return}
+ if(t.dataset.k){readEd();ED.kind=t.dataset.k;if(ED.kind==='p'){if(!ED.a&&(U.n==='d'||U.n==='w'))ED.a=ED.k;ED.pick=ED.a?'b':'a';if(ED.cat==='pers')ED.cat='vac'}else{if(ED.a)ED.k=ED.a;if(ED.cat==='vac')ED.cat='pers'}drawEd();return}
+ if(t.dataset.pm){readEd();ED.pm+=+t.dataset.pm;drawEd();return}
+ if(t.dataset.pick){readEd();ED.pick=t.dataset.pick==='b'&&ED.a?'b':'a';drawEd();return}
+ if(t.dataset.pk){readEd();const k=t.dataset.pk;if(ED.pick==='b'&&ED.a&&k>=ED.a){ED.b=k;ED.pick='a'}else{ED.a=k;ED.b=null;ED.pick='b'}drawEd();return}
  if(t.dataset.c){readEd();ED.cat=t.dataset.c;drawEd();return}
+ if(t.dataset.st){readEd();ED.st=t.dataset.st;drawEd();return}
+ if(t.dataset.col!==undefined){readEd();ED.col=t.dataset.col;drawEd();return}
  if(t.id==='edno')return closeSheets();
  if(t.id==='eddel'){if(ED.kind==='p')D.per=D.per.filter(x=>x.id!==ED.id);else{D.ev[ED.ok]=evOf(ED.ok).filter(x=>x.id!==ED.id);if(!D.ev[ED.ok].length)delete D.ev[ED.ok]}save();closeSheets();render(true);return toast('Borrado')}
  if(t.id==='edok'){readEd();const x=ED.x.trim();
-  if(ED.kind==='p'){if(!ED.a||!ED.b)return $('edm').textContent='Pon las dos fechas.';let a=ED.a,b=ED.b;if(b<a)[a,b]=[b,a];const o={id:ED.id||uid(),a,b,t:x,cat:ED.cat};const i=D.per.findIndex(p=>p.id===o.id);if(i>=0)D.per[i]=o;else D.per.push(o);D.per.sort((p,q)=>p.a.localeCompare(q.a))}
+  if(ED.kind==='p'){if(!ED.a)return $('edm').textContent='Toca en el calendario el día de inicio.';const a=ED.a,b=ED.b||ED.a;const o={id:ED.id||uid(),a,b,t:x,cat:ED.cat,st:ED.st};if(ED.col)o.col=ED.col;const i=D.per.findIndex(p=>p.id===o.id);if(i>=0)D.per[i]=o;else D.per.push(o);D.per.sort((p,q)=>p.a.localeCompare(q.a))}
   else{if(!x)return $('edm').textContent='Escribe qué es.';if(!ED.k)return $('edm').textContent='Elige el día.';if(ED.id){D.ev[ED.ok]=evOf(ED.ok).filter(y=>y.id!==ED.id);if(!D.ev[ED.ok].length)delete D.ev[ED.ok]}
-   const o={id:ED.id||uid(),t:ED.t||'',x,cat:ED.cat};if(ED.e&&ED.t)o.e=ED.e;(D.ev[ED.k]??=[]).push(o);D.ev[ED.k].sort((p,q)=>(p.t||'').localeCompare(q.t||''))}
+   const o={id:ED.id||uid(),t:ED.t||'',x,cat:ED.cat};if(ED.col)o.col=ED.col;if(ED.e&&ED.t)o.e=ED.e;(D.ev[ED.k]??=[]).push(o);D.ev[ED.k].sort((p,q)=>(p.t||'').localeCompare(q.t||''))}
   save();closeSheets();render(true);toast('Guardado')}});
 
 /* ---------- ajustes ---------- */
