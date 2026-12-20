@@ -169,6 +169,101 @@ nav .in{display:flex;justify-content:space-around;max-width:700px;margin:0 auto}
 .cols .cc input{position:absolute;inset:0;opacity:0;cursor:pointer}
 .cols .on{box-shadow:0 0 0 3px var(--ink)}
 .cols i{font-style:normal;font-size:13px}
+#hoyb{flex:none;position:relative;z-index:8}
+#hoyb[hidden]{display:none}
+#hoyb .hb{display:flex;gap:6px;align-items:center;padding:5px 8px;background:var(--bg);border-top:1px solid color-mix(in srgb,var(--line) 25%,transparent)}
+#hoyb .hb small{font-weight:900;font-size:11.5px;color:var(--soft);line-height:1.1;min-width:40px}
+#hoyb .tb{flex:1;border-radius:12px;padding:4px 2px;font-weight:900;font-size:13px;background:var(--card);border:2px solid var(--k);display:flex;flex-direction:column;align-items:center;line-height:1.15;min-height:0}
+#hoyb .tb em{font-style:normal;font-size:10px;color:var(--soft);font-weight:800}
+#hoyb .tb.y{background:#2e9d4f;border-color:#2e9d4f;color:#fff}
+#hoyb .tb.y em{color:#fff}
+#hoyb .tb[aria-expanded=true]{box-shadow:0 0 0 3px color-mix(in srgb,var(--k) 45%,transparent)}
+#hoyx{position:absolute;left:8px;right:8px;bottom:100%;margin-bottom:6px;background:var(--card);border-radius:18px;padding:10px;box-shadow:0 -6px 28px #0004;max-height:60vh;overflow:auto}
+#hoyx[hidden]{display:none}
+#hoyx h4{margin:0 0 6px;font-weight:900;display:flex;justify-content:space-between;align-items:center;gap:8px}
+#hoyx h4 button{font-size:13px;min-height:0;padding:2px 10px}
+.hxg{border-left:6px solid var(--k);background:var(--sub,color-mix(in srgb,var(--line) 12%,transparent));border-radius:12px;padding:6px 8px;margin-top:6px}
+.hxp{display:flex;align-items:center;gap:8px;font-weight:800;font-size:13.5px;margin-top:3px}
+.hxp svg{width:38px;height:23px;flex:none}
+.hxp span{flex:1;line-height:1.2}
+.hxp small{display:block;color:var(--soft);font-size:11.5px}
+.hxp i{font-style:normal;font-weight:900}
+.plwk{display:flex;align-items:center;justify-content:center;gap:10px;margin:8px 0}
+.plwk b{min-width:150px;text-align:center}
+.plbox{background:color-mix(in srgb,var(--line) 30%,var(--bg));border-radius:16px;padding:6px 5px;display:grid;grid-template-columns:24px repeat(7,minmax(0,1fr));gap:3px}
+.plbox .dh{text-align:center;font-weight:900;font-size:12px;line-height:1.1;padding:2px 0}
+.plbox .dh small{display:block;font-size:10px;color:var(--soft)}
+.plbox .dh.hoy{background:var(--ink);color:var(--card);border-radius:8px}
+.plbox .dh.hoy small{color:var(--card)}
+.plbox .rl{writing-mode:vertical-rl;transform:rotate(180deg);font-size:10px;font-weight:900;border-radius:8px;display:grid;place-items:center;color:#fff;background:var(--c)}
+.plcell{background:light-dark(#fff,#1d1815)!important;border:0!important;border-top:6px solid var(--c)!important;border-radius:10px!important;min-height:84px;padding:3px 1px!important;display:flex!important;flex-direction:column;align-items:center;gap:2px;position:relative;justify-content:flex-start!important}
+.plcell.hoy{outline:2.5px solid var(--ink);outline-offset:-1px}
+.plcell.dada{opacity:.5}
+.plcell.dada:after{content:"✓";position:absolute;right:3px;bottom:1px;color:#2e9d3a;font-weight:900;font-size:14px}
+.plp{display:grid;justify-items:center;line-height:1;max-width:100%}
+.plp svg{width:24px;height:14px}
+.plp small{font-size:8px;font-weight:800;color:var(--soft);max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.pllg{display:flex;justify-content:center;gap:12px;font-size:12px;font-weight:800;margin-top:6px}
+.pllg span{display:flex;align-items:center;gap:5px}
+.pllg span:before{content:"";width:12px;height:12px;border-radius:4px;background:var(--c)}
+.plgh{margin:12px 0 2px;font-size:12px;font-weight:900;display:inline-block;background:var(--c);color:#fff;border-radius:7px;padding:1px 9px}
+.plrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:stretch;margin-top:6px}
+.plrow .plmed{margin-top:0}
+.plmv{display:grid;gap:4px}
+.plmv button{min-height:0;padding:0 12px!important;font-size:13px;flex:1}
+.plmv button:disabled{opacity:.3}
+.plmed{margin-top:0}
+.plmed svg{width:46px;height:28px}
+.plmed b{display:block;font-weight:900;line-height:1.15}
+.plmed .pa{font-size:12.5px;color:var(--soft);font-weight:800;line-height:1.25;display:block}
+.plsc{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px;align-items:center}
+.plsc i{font-style:normal;font-size:11px;font-weight:900;border-radius:6px;padding:0 6px;background:var(--c);color:#fff}
+.plsc i.m{color:#4a3428}
+.plsc em{font-style:normal;font-size:11px;color:var(--soft);font-weight:800}
+.pck{width:100%;text-align:start;font:inherit;color:inherit;border:2px solid transparent!important;cursor:pointer}
+.pck small{display:block;font-size:12px;color:var(--soft);font-weight:800}
+.pck .cbx{font-style:normal;width:26px;height:26px;border-radius:8px;border:2px solid var(--soft);display:grid;place-items:center;font-weight:900;color:#fff;flex:none}
+.pck.ok{border-color:#2e9d4f!important}
+.pck.ok .cbx{background:#2e9d4f;border-color:#2e9d4f}
+.hxp.pck{background:var(--card);border-radius:10px;padding:5px 8px;margin-top:4px;min-height:0}
+.plsi.pck{grid-template-columns:44px minmax(0,1fr) auto auto!important;min-height:0}
+.plp.ok{position:relative}
+.plp.ok:after{content:'✓';position:absolute;top:-3px;right:-2px;color:#2e9d4f;font-weight:900;font-size:11px}
+#hoyb .tb.pt{border-style:dashed;background:color-mix(in srgb,#2e9d4f 14%,var(--card))}
+.plsi{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--bg);border-radius:12px;padding:8px 10px;margin-top:6px}
+.qq{display:flex;justify-content:center;align-items:center;gap:6px;font-size:18px;margin-top:2px}
+.qq button{width:34px;height:34px;min-height:0;padding:0!important;background:var(--card)!important}
+.plopts,.plcols,.pldays{display:flex;gap:8px;flex-wrap:wrap}
+.plopts{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(68px,1fr))}
+.plopts button{display:grid!important;justify-items:center;gap:0;padding:6px 4px!important;font-size:11px;border:2px solid transparent!important;min-height:0}
+.plopts button svg{width:38px;height:22px}
+.plopts button[aria-pressed=true]{border-color:var(--ink)!important}
+.plcols,.pldays{display:flex;gap:8px;flex-wrap:wrap}
+.plcols button{width:34px;height:34px;min-height:0;border-radius:50%!important;padding:0!important;background:var(--c)!important;border:3px solid transparent!important;box-shadow:0 0 0 1px #0003}
+.plcols button[aria-pressed=true]{border-color:var(--ink)!important}
+.plq{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.plq>div{border-radius:12px;padding:6px;text-align:center;font-weight:900;color:var(--ink);background:color-mix(in srgb,var(--c) 22%,transparent);border-top:5px solid var(--c)}
+.plq .qq{display:flex;justify-content:center;align-items:center;gap:6px;font-size:18px;margin-top:2px}
+.plq .qq button{width:34px;height:34px;min-height:0;padding:0!important;background:var(--card)!important}
+#pill .plmed{display:grid;grid-template-columns:46px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;text-align:start;padding:9px 10px;margin-top:6px;border-radius:12px}
+#pill .plrow .plmed{margin-top:0}
+#pill{--tm:#f6c544;--tt:#f47a2a;--tn:#3f51b5}
+#hoyb{--tm:#f6c544;--tt:#f47a2a;--tn:#3f51b5}
+#pill .in{max-width:720px}
+.pltop{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.pltop button,.plwk button,#pill .plmv button,.plwide,#pill .seg button,.qq button{background:var(--sub);border-radius:11px;min-height:40px;padding:0 12px;font-weight:900}
+.plwide{width:100%;margin-top:8px;min-height:44px}
+.plh{display:flex;align-items:center;gap:8px;margin:10px 2px 0;font-size:16px;font-weight:900}
+.plh .go{background:var(--btn);color:var(--btnt);border-radius:11px;min-height:38px;padding:0 14px;font-weight:900}
+.plmed,.plsi,.hxp{background:var(--sub)}
+.pldone{width:100%;margin-top:10px;background:#2e9d3a;color:#fff;font-weight:900;border-radius:12px;min-height:46px}
+.pldone.dd{background:transparent;color:#2e9d4f;border:2px solid #2e9d4f}
+#hoyb .tb.pil{flex:0 0 46px;font-size:20px;border-color:var(--hl)}
+.bigb{background:var(--sub);border-radius:12px;min-height:48px;font-weight:900;font-size:16px;text-align:start;padding:0 14px}
+.plopts{display:flex;flex-wrap:wrap;gap:6px}.plopts button{display:grid;justify-items:center;gap:1px;background:var(--sub);border-radius:10px;padding:4px 6px;font-size:10.5px;font-weight:800;min-width:62px}.plopts button svg{width:38px;height:22px}.plopts button[aria-pressed=true]{box-shadow:inset 0 0 0 2.5px var(--ink)}
+.plcols{display:flex;flex-wrap:wrap;gap:7px}.plcols button{width:32px;height:32px;border-radius:50%;background:var(--c);box-shadow:0 0 0 2px var(--hl)}.plcols button[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}
+.plq{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.plq>div{background:var(--sub);border-top:5px solid var(--c);border-radius:10px;padding:6px;text-align:center;font-weight:900;font-size:13px}
+
 #veil{position:fixed;inset:0;background:#0004;z-index:19;display:none}#veil.on{display:block}
 #login{position:fixed;inset:0;z-index:30;background:var(--bg);display:grid;place-items:center;padding:20px}
 #login[hidden]{display:none}
@@ -196,9 +291,11 @@ nav .in{display:flex;justify-content:space-around;max-width:700px;margin:0 auto}
  <div class="views" id="views"></div>
 </header>
 <main id="scr"></main>
+<div id="hoyb" hidden><div id="hoyx" hidden></div><div class="hb"></div></div>
 <nav><div class="in" id="nav"></div></nav>
 <div id="veil"></div>
 <div class="sheet" id="ed" role="dialog" aria-label="Añadir o editar"><div class="in" id="edin"></div></div>
+<div class="sheet" id="pill" role="dialog" aria-label="Pastillero"><div class="in" id="pillin"></div></div>
 <div class="sheet" id="cfg" role="dialog" aria-label="Ajustes"><div class="in" id="cfgin"></div></div>
 <div id="login" hidden><form id="lform"><div id="llogo"></div><h2>Agenda M</h2><input id="lem" type="email" autocomplete="username" placeholder="Correo" aria-label="Correo"><input id="lpw" type="password" autocomplete="current-password" placeholder="Contraseña" aria-label="Contraseña"><button>Entrar</button><p id="lmsg" role="status"></p></form></div>
 <div id="toast" role="status"></div>
@@ -206,7 +303,7 @@ nav .in{display:flex;justify-content:space-around;max-width:700px;margin:0 auto}
 <script src="config.js"></script>
 <script>
 {
-const APPV='20261220195747';
+const APPV='20261220235730';
 const CFG=window.AGENDA||{};
 const $=id=>document.getElementById(id);
 const MES=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'],WS=['dom','lun','mar','mié','jue','vie','sáb'],WL=['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
@@ -369,12 +466,12 @@ function title(){if(U.n==='w'){const ds=weekDays(),a=ds[0],b=ds[6];return `${a.g
  if(U.n==='d'){const d=P(U.sel);return `${WL[d.getDay()]} ${d.getDate()} ${MES[d.getMonth()].slice(0,3).toLowerCase()}`}
  const ms=months(),[y0,m0]=ms[0],[y1,m1]=ms.at(-1);return ms.length===1?MES[m0]+' '+y0:`${MES[m0].slice(0,3)} ${String(y0).slice(2)} – ${MES[m1].slice(0,3)} ${String(y1).slice(2)}`}
 function render(keep){const m=mode(),sc=$('scr'),st=sc.scrollTop;
- $('ttl').textContent=title();
+ inRender=true;try{if(typeof drawHoy==='function')drawHoy()}finally{inRender=false}$('ttl').textContent=title();
  $('views').innerHTML=VIEWS.map(([k,t])=>`<button data-n="${k}" aria-pressed="${k===U.n}">${t}</button>`).join('');
  sc.innerHTML=R[U.n][m]();sc.style.overflow=ROLL()?'hidden':'auto';if(ROLL())fillRoll();sc.scrollTop=keep?st:0;
  $('nav').innerHTML=OPTS[U.n].map(([k,t])=>`<button class="nb" data-m="${k}" aria-pressed="${k===m}"><span class="icb">${I[k]}</span>${t}</button>`).join('');
  const nt=$('nt');if(nt)nt.addEventListener('input',()=>{const v=nt.value;if(v.trim())D.notes[U.sel]=v;else delete D.notes[U.sel];save()});
- drawLogo()}
+ drawLogo();if(typeof drawHoy==='function')drawHoy()}
 
 /* ---------- navegación ---------- */
 function shift(dir){if(ROLL()&&L&&$('grid')){$('grid').scrollBy({top:dir*L.rows*L.stride,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});return}if(U.n==='w')U.sel=K(add(P(U.sel),7*dir));else if(U.n==='d')U.sel=K(add(P(U.sel),dir));else{U.a+=dir*(+U.n);U.a=Math.max(0,U.a)}render()}
@@ -446,10 +543,112 @@ $('edin').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)
    const o={id:ED.id||uid(),t:ED.t||'',x,cat:ED.cat};if(ED.col)o.col=ED.col;if(ED.e&&ED.t)o.e=ED.e;(D.ev[ED.k]??=[]).push(o);D.ev[ED.k].sort((p,q)=>(p.t||'').localeCompare(q.t||''))}
   save();closeSheets();render(true);toast('Guardado')}});
 
+/* ---------- pastillero (como el de Ekipo ML, pero tuyo) ---------- */
+const PLC=['#ffffff','#f3e6b5','#ffe066','#f7b267','#f6a5c0','#e85d5d','#9fd0f5','#3d6fd1','#b9e4a8','#4caf50','#d7c2f0','#8d6e63','#9e9e9e','#37474f'],PLT=[['m','Mañana','var(--tm)'],['t','Tarde','var(--tt)'],['n','Noche','var(--tn)']],PLD=['L','M','X','J','V','S','D'],PLDL=['lunes','martes','miércoles','jueves','viernes','sábados','domingos'];
+const meds=()=>Array.isArray(D.meds)?D.meds:(D.meds=[]),takenO=()=>(D.taken&&typeof D.taken==='object'&&!Array.isArray(D.taken))?D.taken:(D.taken={});
+const qs=v=>v===0.5?'½':v%1?Math.floor(v)+'½':String(v);
+function pillSvg(sh,c,c2){const st='#8a7466',S2=`stroke="${st}" stroke-width="2"`,ln=(d)=>`<path d="${d}" stroke="${st}" stroke-width="1.5" opacity=".5" fill="none"/>`,W='<svg viewBox="0 0 48 28">';c2=c2||'#ffffff';
+ switch(sh){
+ case 'cap':return W+`<path d="M24 5H12a9 9 0 0 0 0 18h12z" fill="${c2}" ${S2}/><path d="M24 5h12a9 9 0 0 1 0 18H24z" fill="${c}" ${S2}/></svg>`;
+ case 'perla':return W+`<ellipse cx="24" cy="14" rx="16" ry="10" fill="${c}" fill-opacity=".85" ${S2}/><ellipse cx="18" cy="10" rx="5" ry="2.5" fill="#fff" opacity=".7"/></svg>`;
+ case 'oval':return W+`<ellipse cx="24" cy="14" rx="20" ry="10" fill="${c}" ${S2}/>${ln('M10 14h28')}</svg>`;
+ case 'oblongo':return W+`<rect x="4" y="6" width="40" height="16" rx="8" fill="${c}" ${S2}/>${ln('M24 6v16')}</svg>`;
+ case 'ranurado':return W+`<circle cx="24" cy="14" r="11" fill="${c}" ${S2}/><path d="M13 14h22" stroke="${st}" stroke-width="2.2"/></svg>`;
+ case 'gragea':return W+`<circle cx="24" cy="14" r="11" fill="${c}" ${S2}/><ellipse cx="20" cy="10" rx="4.5" ry="2.5" fill="#fff" opacity=".75"/></svg>`;
+ case 'tri':return W+`<path d="M24 3l12 21H12z" fill="${c}" ${S2} stroke-linejoin="round"/></svg>`;
+ case 'rombo':return W+`<path d="M24 2l14 12-14 12-14-12z" fill="${c}" ${S2} stroke-linejoin="round"/></svg>`;
+ case 'cuad':return W+`<rect x="13" y="3" width="22" height="22" rx="5" fill="${c}" ${S2}/></svg>`;
+ case 'penta':return W+`<path d="M24 2l12 9-4.5 14h-15L12 11z" fill="${c}" ${S2} stroke-linejoin="round"/></svg>`;
+ case 'half':return W+`<path d="M24 3a11 11 0 0 0 0 22z" fill="${c}" ${S2}/></svg>`;
+ case 'cuarto':return W+`<path d="M24 14V3a11 11 0 0 0-11 11z" fill="${c}" ${S2}/></svg>`;
+ case 'sobre':return W+`<rect x="10" y="3" width="28" height="22" rx="2" fill="${c}" ${S2}/><path d="M10 8h28" stroke="${st}" stroke-width="1.5" stroke-dasharray="2 2"/></svg>`;
+ case 'gotas':return W+`<path d="M24 3c5 7 8 11 8 15a8 8 0 0 1-16 0c0-4 3-8 8-15z" fill="${c}" ${S2}/></svg>`;
+ case 'jarabe':return W+`<path d="M20 2h8v5l3 3v15H17V10l3-3z" fill="${c}" ${S2} stroke-linejoin="round"/><rect x="19" y="13" width="10" height="7" rx="1" fill="#fff" opacity=".8"/></svg>`;
+ case 'parche':return W+`<rect x="8" y="4" width="32" height="20" rx="6" fill="${c}" ${S2}/><rect x="16" y="9" width="16" height="10" rx="3" fill="#fff" opacity=".6"/></svg>`;
+ case 'inhal':return W+`<rect x="17" y="2" width="12" height="17" rx="4" fill="${c}" ${S2}/><path d="M12 17h18a2 2 0 0 1 2 2v5H14a2 2 0 0 1-2-2z" fill="${c}" ${S2}/></svg>`;
+ case 'iny':return W+`<path d="M6 14h28M34 10v8M38 14h6M10 10v8" stroke="${st}" stroke-width="2"/><rect x="12" y="9" width="20" height="10" rx="2" fill="${c}" ${S2}/></svg>`;
+ default:return W+`<circle cx="24" cy="14" r="11" fill="${c}" ${S2}/></svg>`}}
+const PLSH=[['round','Redondo'],['ranurado','Ranurado'],['gragea','Gragea'],['oval','Ovalado'],['oblongo','Oblongo'],['cuad','Cuadrado'],['tri','Triangular'],['rombo','Rombo'],['penta','Pentágono'],['half','Media'],['cuarto','Cuarto'],['cap','Cápsula'],['perla','Perla'],['sobre','Sobre'],['gotas','Gotas'],['jarabe','Jarabe'],['parche','Parche'],['inhal','Inhalador'],['iny','Inyección']];
+let plW=monday(new Date()),plE=null,plF=null,plTk=null,plDel=false,plPg='main';
+const plSort=(L,k)=>L.map((m,ix)=>[m,(m.o&&m.o[k]!=null)?m.o[k]:1000+ix]).filter(([m])=>(m.q||{})[k]>0).sort((a,b)=>a[1]-b[1]).map(x=>x[0]);
+const plOn=(m,k,i)=>(m.q||{})[k]>0&&(!m.days||!m.days.length||m.days.includes(i));
+const plShape=(m,k)=>m.q[k]===0.5&&!/cap|perla|sobre|gotas|jarabe|parche|inhal|iny/.test(m.sh)?'half':m.sh;
+function pillOk(dk,k,id){const tk=takenO();return tk[dk+'|'+k]||tk[dk+'|'+k+'|'+id]}
+function tkPrune(){const tk=takenO(),cut=K(add(new Date(),-60));for(const x of Object.keys(tk))if(x<cut)delete tk[x]}
+function togglePill(dk,k,id,ps){const tk=takenO(),f=dk+'|'+k,me={t:Date.now()};
+ if(tk[f]){const o=tk[f];delete tk[f];ps.forEach(m=>{if(m.id!==id)tk[f+'|'+m.id]=o})}
+ else if(tk[f+'|'+id])delete tk[f+'|'+id];
+ else{tk[f+'|'+id]=me;if(ps.every(m=>tk[f+'|'+m.id])){tk[f]=me;ps.forEach(m=>delete tk[f+'|'+m.id])}}
+ tkPrune();save();return !!pillOk(dk,k,id)}
+function toggleAll(dk,k,ps){const tk=takenO(),f=dk+'|'+k,was=!!tk[f];ps.forEach(m=>delete tk[f+'|'+m.id]);if(was)delete tk[f];else tk[f]={t:Date.now()};tkPrune();save();return !was}
+function pillRows(dk,k,ps,cls){return ps.map(m=>{const ok=pillOk(dk,k,m.id);return `<button type="button" class="${cls} pck${ok?' ok':''}" data-pill="${dk}|${k}|${m.id}" aria-pressed="${!!ok}">${pillSvg(plShape(m,k),m.c,m.c2)}<span><b>${esc(m.com)}${m.dose?' '+esc(m.dose):''}</b>${m.act||m.note?`<small>${esc(m.act||'')}${m.act&&m.note?' · ':''}${esc(m.note||'')}</small>`:''}</span><i class="q">${qs(m.q[k])}</i><em class="cbx">${ok?'✓':''}</em></button>`}).join('')}
+function allBtn(dk,k,ps){const dn=takenO()[dk+'|'+k],nd=ps.filter(m=>pillOk(dk,k,m.id)).length;return `<button type="button" class="pldone${dn?' dd':''}" data-pall="${dk}|${k}">${dn?'✓ Toma hecha · desmarcar':nd?'Marcar las que faltan ('+(ps.length-nd)+')':'Marcar todas como tomadas'}</button>`}
+function plDraw(){plPg='main';const L=meds(),tk=takenO(),tod=todayK(),end=add(plW,6);
+ let h=`<div class="pltop"><h3>Pastillero</h3><button id="plclose">Cerrar</button></div><div class="plwk"><button id="plprev" aria-label="Semana anterior">‹</button><b>${plW.getDate()} ${MES[plW.getMonth()].slice(0,3).toLowerCase()} – ${end.getDate()} ${MES[end.getMonth()].slice(0,3).toLowerCase()}</b><button id="plnext" aria-label="Semana siguiente">›</button></div><div class="plbox"><span></span>`+PLD.map((d,i)=>{const dd=add(plW,i);return `<span class="dh${K(dd)===tod?' hoy':''}">${d}<small>${dd.getDate()}</small></span>`}).join('');
+ for(const [k,n,c] of PLT){h+=`<span class="rl" style="--c:${c};${k==='m'?'color:#4a3428':''}">${n}</span>`;for(let i=0;i<7;i++){const dk=K(add(plW,i)),ps=plSort(L,k).filter(m=>plOn(m,k,i));
+  h+=`<button class="plcell${dk===tod?' hoy':''}${tk[dk+'|'+k]?' dada':''}" style="--c:${c}" data-pt="${k}${i}" aria-label="${n} del ${PLDL[i].replace(/s$/,'')}">${ps.map(m=>`<span class="plp${!tk[dk+'|'+k]&&tk[dk+'|'+k+'|'+m.id]?' ok':''}">${pillSvg(plShape(m,k),m.c,m.c2)}<small>${m.q[k]>1?qs(m.q[k])+'× ':''}${esc((m.com||'').split(' ')[0])}</small></span>`).join('')}</button>`}}
+ h+=`</div><div class="pllg"><span style="--c:var(--tm)">Mañana</span><span style="--c:var(--tt)">Tarde</span><span style="--c:var(--tn)">Noche</span></div>`;
+ const row=(m,k,ix,n)=>`<div class="plrow"><button class="plmed" data-pm="${m.id}">${pillSvg(m.sh,m.c,m.c2)}<span><b>${esc(m.com)}${m.dose?' '+esc(m.dose):''}</b><span class="pa">${esc(m.act||'')}${m.why?' · '+esc(m.why):''}</span><span class="plsc">${PLT.filter(([kk])=>(m.q||{})[kk]>0).map(([kk,nn,c])=>`<i class="${kk==='m'?'m':''}" style="--c:${c}">${nn} ${qs(m.q[kk])}</i>`).join('')}<em>${m.days&&m.days.length&&m.days.length<7?'Solo '+m.days.map(i=>PLDL[i]).join(', '):'Todos los días'}</em></span>${m.note?`<span class="pa">${esc(m.note)}</span>`:''}</span><span style="color:var(--soft);font-weight:900">›</span></button>${k?`<span class="plmv"><button data-pmv="${m.id}" data-k="${k}" data-d="-1" aria-label="Subir" ${ix?'':'disabled'}>▲</button><button data-pmv="${m.id}" data-k="${k}" data-d="1" aria-label="Bajar" ${ix<n-1?'':'disabled'}>▼</button></span>`:''}</div>`;
+ const off=L.filter(m=>!PLT.some(([k])=>(m.q||{})[k]>0));
+ h+=`<h4 class="plh">Medicación <span style="flex:1"></span><button id="pladd" class="go">+ Añadir</button></h4>`+(L.length?PLT.map(([k,n,c])=>{const G=plSort(L,k);return G.length?`<h5 class="plgh" style="--c:${c}${k==='m'?';color:#4a3428':''}">${n}</h5>`+G.map((m,ix)=>row(m,k,ix,G.length)).join(''):''}).join('')+(off.length?`<h5 class="plgh" style="--c:var(--soft)">Sin toma</h5>`+off.map(m=>row(m,'',0,1)).join(''):''):'<p class="empty">Todavía no hay medicación. Pulsa "+ Añadir" para poner la primera pastilla.</p>');
+ h+=`<label class="tgl" style="margin-top:12px">Franja de tomas de hoy encima de la barra<input type="checkbox" id="plhoyb" ${PF.hoyb!==false?'checked':''}></label>`;
+ $('pillin').innerHTML=h;drawHoy()}
+function plToma(k,i){plPg='toma';const L=meds(),dk=K(add(plW,i)),t=PLT.find(x=>x[0]===k),ps=plSort(L,k).filter(m=>plOn(m,k,i)),d=add(plW,i);plTk=[k,i];
+ $('pillin').innerHTML=`<div class="pltop"><h3>${t[1]} · ${WL[d.getDay()].toLowerCase()} ${d.getDate()}</h3><button id="plclose">Cerrar</button></div>`+(ps.length?'<p class="empty">Toca cada pastilla que te hayas tomado, o márcalas todas.</p>'+pillRows(dk,k,ps,'plsi')+allBtn(dk,k,ps):'<p class="empty">No hay nada en esta toma.</p>')+'<button id="plback" class="plwide">‹ Volver al pastillero</button>'}
+function plForm(m){plPg='form';plE=m?m.id:null;plDel=false;plF=m?JSON.parse(JSON.stringify(m)):{sh:'round',c:'#ffffff',q:{m:0,t:0,n:0},days:[]};plFormDraw();$('pill').scrollTop=0}
+function plRead(){for(const [id,k] of [['pfcom','com'],['pfact','act'],['pfdose','dose'],['pfwhy','why'],['pfnote','note']]){const x=$(id);if(x)plF[k]=x.value}}
+function plFormDraw(){const v=k=>esc(plF[k]||''),all=!plF.days||!plF.days.length;
+ $('pillin').innerHTML=`<div class="pltop"><h3>${plE?'Cambiar medicamento':'Nuevo medicamento'}</h3></div>
+ <div class="two"><label>Nombre comercial<input type="text" id="pfcom" value="${v('com')}" placeholder="Ej.: Cardyl 20 mg"></label><label>Principio activo<input type="text" id="pfact" value="${v('act')}" placeholder="Ej.: Atorvastatina"></label></div>
+ <div class="two"><label>Dosis<input type="text" id="pfdose" value="${v('dose')}" placeholder="Ej.: 20 mg"></label><label>Para qué es<input type="text" id="pfwhy" value="${v('why')}" placeholder="Opcional"></label></div>
+ <div><div class="sl">Forma</div><div class="plopts">${PLSH.map(([s2,n])=>`<button type="button" data-psh="${s2}" aria-pressed="${plF.sh===s2}">${pillSvg(s2,plF.c,plF.c2)}${n}</button>`).join('')}</div></div>
+ <div><div class="sl">Color</div><div class="plcols">${PLC.map(c=>`<button type="button" data-pcol="${c}" aria-label="Color" aria-pressed="${plF.c===c}" style="--c:${c}"></button>`).join('')}</div></div>
+ ${plF.sh==='cap'?`<div><div class="sl">Color de la otra mitad</div><div class="plcols">${PLC.map(c=>`<button type="button" data-pcol2="${c}" aria-label="Color de la otra mitad" aria-pressed="${(plF.c2||'#ffffff')===c}" style="--c:${c}"></button>`).join('')}</div></div>`:''}
+ <div><div class="sl">Cuánta en cada toma</div><div class="plq">${PLT.map(([k,n,c])=>`<div style="--c:${c}">${n}<div class="qq"><button type="button" data-pq="${k}" data-d="-1" aria-label="Menos">−</button>${qs(plF.q[k]||0)}<button type="button" data-pq="${k}" data-d="1" aria-label="Más">+</button></div></div>`).join('')}</div></div>
+ <div><div class="sl">Qué días</div><div class="seg">${`<button type="button" data-pday="all" aria-pressed="${all}">Todos</button>`+PLD.map((d,i)=>`<button type="button" data-pday="${i}" aria-pressed="${!all&&plF.days.includes(i)}">${d}</button>`).join('')}</div></div>
+ <label>Notas<input type="text" id="pfnote" value="${v('note')}" placeholder="Ej.: con la cena, no partir…"></label>
+ <div class="acts"><button class="go" id="pfok">Guardar</button>${plE?`<button class="del" id="pfdel">${plDel?'¿Seguro? Toca otra vez':'Quitar'}</button>`:''}<button id="pfcancel">Cancelar</button></div>`}
+const plSteps=[0,0.5,1,1.5,2,2.5,3,4];
+function plOpen(){plW=monday(new Date());plDraw();openSheet('pill')}
+const PLE={m:'☀️',t:'🌤',n:'🌙'};let hoyK=null;
+function hoyInfo(){const d=new Date(),dk=K(d),wd=(d.getDay()+6)%7,L=meds(),tk=takenO();return {dk,wd,T:PLT.map(([k,n,c])=>({k,n,c,ps:plSort(L,k).filter(m=>plOn(m,k,wd)),dn:tk[dk+'|'+k]})).filter(x=>x.ps.length).map(x=>({...x,nd:x.ps.filter(m=>pillOk(dk,x.k,m.id)).length}))}}
+let hoyVis=null,inRender=false;
+function hoyChk(){const v=!$('hoyb').hidden;if(v!==hoyVis){const was=hoyVis;hoyVis=v;if(was!==null&&!inRender)render(true)}}
+function drawHoy(){try{drawHoy0()}finally{hoyChk()}}
+function drawHoy0(){const hb=$('hoyb'),I=hoyInfo(),has=meds().length>0;hb.hidden=!has||PF.hoyb===false||!I.T.length;if(hb.hidden){hoyK=null;return}
+ const d=new Date();hb.querySelector('.hb').innerHTML=`<small>Hoy<br>${WS[d.getDay()]} ${d.getDate()}</small>`+I.T.map(x=>`<button class="tb${x.dn?' y':x.nd?' pt':''}" style="--k:${x.c}" data-hk="${x.k}" aria-expanded="${hoyK===x.k}">${x.dn?'✓ ':PLE[x.k]+' '}${x.n}<em>${x.dn?'tomada':x.nd?x.nd+' de '+x.ps.length:'pendiente'}</em></button>`).join('')+'<button class="tb pil" data-hopen aria-label="Abrir pastillero">💊</button>';
+ const hx=$('hoyx');if(!hoyK||!I.T.find(x=>x.k===hoyK)){hx.hidden=true;hoyK=null;return}const x=I.T.find(y=>y.k===hoyK);hx.hidden=false;
+ hx.innerHTML=`<h4>${PLE[x.k]} ${x.n} · hoy<button data-hclose>Cerrar</button></h4>`+pillRows(I.dk,x.k,x.ps,'hxp')+allBtn(I.dk,x.k,x.ps)}
+$('hoyb').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+ if(t.dataset.hk){hoyK=hoyK===t.dataset.hk?null:t.dataset.hk;return drawHoy()}
+ if(t.hasAttribute('data-hclose')){hoyK=null;return drawHoy()}
+ if(t.hasAttribute('data-hopen')){hoyK=null;drawHoy();return plOpen()}
+ if(t.dataset.pill||t.dataset.pall){const I=hoyInfo(),[dk,k,id]=(t.dataset.pill||t.dataset.pall).split('|'),x=I.T.find(y=>y.k===k);if(!x)return;let full;if(id){togglePill(dk,k,id,x.ps);full=!!takenO()[dk+'|'+k];if(full)toast('Toma completa')}else{full=toggleAll(dk,k,x.ps);toast(full?'Toma marcada':'Toma desmarcada')}if(full)hoyK=null;drawHoy()}});
+document.addEventListener('click',e=>{if(hoyK&&!e.target.closest('#hoyb')){hoyK=null;drawHoy()}},true);
+$('pillin').addEventListener('change',e=>{if(e.target.id==='plhoyb'){PF.hoyb=e.target.checked;savePF();drawHoy()}});
+$('pillin').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+ if(t.id==='plclose')return closeSheets();
+ if(t.id==='plprev'||t.id==='plnext'){plW=add(plW,t.id==='plnext'?7:-7);return plDraw()}
+ if(t.id==='pladd')return plForm(null);
+ if(t.id==='plback'||t.id==='pfcancel')return plDraw();
+ if(t.dataset.pt)return plToma(t.dataset.pt[0],+t.dataset.pt.slice(1));
+ if(t.dataset.pmv){const k=t.dataset.k;if(!k)return;const G=plSort(meds(),k),i=G.findIndex(m=>m.id===t.dataset.pmv),j=i+(+t.dataset.d);if(i<0||j<0||j>=G.length)return;[G[i],G[j]]=[G[j],G[i]];G.forEach((m,ix)=>{m.o={...(m.o||{}),[k]:ix}});save();return plDraw()}
+ if(t.dataset.pm){const m=meds().find(x=>x.id===t.dataset.pm);return plForm(m)}
+ if((t.dataset.pill||t.dataset.pall)&&plTk){const [k,i]=plTk,dk=K(add(plW,i)),ps=plSort(meds(),k).filter(m=>plOn(m,k,i));const [,,id]=(t.dataset.pill||t.dataset.pall).split('|');if(id)togglePill(dk,k,id,ps);else toast(toggleAll(dk,k,ps)?'Toma marcada':'Toma desmarcada');drawHoy();if(t.dataset.pall&&takenO()[dk+'|'+k])return plDraw();return plToma(k,i)}
+ if(t.dataset.psh){plRead();plF.sh=t.dataset.psh;return plFormDraw()}
+ if(t.dataset.pcol){plRead();plF.c=t.dataset.pcol;return plFormDraw()}
+ if(t.dataset.pcol2){plRead();plF.c2=t.dataset.pcol2;return plFormDraw()}
+ if(t.dataset.pq){plRead();const k=t.dataset.pq,v=plF.q[k]||0,ix=plSteps.indexOf(v);plF.q[k]=plSteps[Math.max(0,Math.min(plSteps.length-1,(ix<0?0:ix)+(+t.dataset.d)))];return plFormDraw()}
+ if(t.dataset.pday){plRead();if(t.dataset.pday==='all')plF.days=[];else{const i=+t.dataset.pday,d=new Set(plF.days||[]);d.has(i)?d.delete(i):d.add(i);plF.days=[...d].sort();if(plF.days.length===7)plF.days=[]}return plFormDraw()}
+ if(t.id==='pfdel'){if(!plDel){plRead();plDel=true;return plFormDraw()}D.meds=meds().filter(x=>x.id!==plE);save();plDraw();toast('Medicamento quitado');return}
+ if(t.id==='pfok'){plRead();for(const k of ['com','act','dose','why','note'])plF[k]=(plF[k]||'').trim();if(!plF.com){toast('Pon el nombre del medicamento');return}if(!PLT.some(([k])=>plF.q[k]>0)){toast('Pon al menos una toma');return}
+  const L=meds();if(plE){const i=L.findIndex(x=>x.id===plE);if(i>=0)L[i]=plF}else{plF.id='m'+Date.now().toString(36);L.push(plF)}D.meds=L;save();plDraw();toast(plE?'Medicamento guardado':'Medicamento añadido')}});
+
 /* ---------- ajustes ---------- */
 function openCfg(){drawCfg();openSheet('cfg')}
 function drawCfg(){const em=SESS&&SESS.user?SESS.user.email:'';
  $('cfgin').innerHTML=`<h3>Ajustes</h3>
+ <button id="cpill" class="bigb">💊 Pastillero</button>
  <div style="font-size:13px;font-weight:800;color:var(--soft)">Tipos y colores</div>
  ${Object.entries(D.cats).map(([k,c])=>`<div class="cat"><input type="color" value="${c.c}" data-cc="${k}" aria-label="Color de ${esc(c.n)}"><input type="text" value="${esc(c.n)}" data-cn="${k}" aria-label="Nombre" style="min-height:40px;border:2px solid var(--hl);border-radius:12px;background:var(--bg);padding:4px 10px;font-weight:800"></div>`).join('')}
  <label class="tgl">Ver citas de mamá (de Ekipo ML)<input type="checkbox" id="cmomc" ${PF.momc?'checked':''}></label>
@@ -461,7 +660,7 @@ function drawCfg(){const em=SESS&&SESS.user?SESS.user.email:'';
 $('cfgin').addEventListener('input',e=>{const x=e.target;if(x.dataset.cc){D.cats[x.dataset.cc].c=x.value;save();render(true)}if(x.dataset.cn!==undefined&&x.dataset.cn){D.cats[x.dataset.cn].n=x.value.trim()||DEFCATS[x.dataset.cn]?.n||'Tipo';save();render(true)}});
 $('cfgin').addEventListener('change',async e=>{const x=e.target;if(x.id==='cmomc'){PF.momc=x.checked;savePF();render(true)}
  if(x.id==='cbadge'){PF.badge=x.checked;savePF();if(PF.badge){try{if('Notification' in window&&Notification.permission==='default')await Notification.requestPermission()}catch(_){}if(navigator.setAppBadge)navigator.setAppBadge(new Date().getDate()).then(()=>toast('Listo: el icono muestra el día')).catch(()=>toast('Este dispositivo no deja poner número en el icono'));else toast('Este dispositivo no deja poner número en el icono. En iPhone, instala la app en la pantalla de inicio.')}else if(navigator.clearAppBadge)navigator.clearAppBadge().catch(()=>{})}});
-$('cfgin').addEventListener('click',async e=>{const t=e.target.closest('button');if(!t)return;if(t.dataset.th){PF.theme=t.dataset.th;savePF();theme();drawCfg();return}if(t.id==='cok')return closeSheets();
+$('cfgin').addEventListener('click',async e=>{const t=e.target.closest('button');if(!t)return;if(t.dataset.th){PF.theme=t.dataset.th;savePF();theme();drawCfg();return}if(t.id==='cok')return closeSheets();if(t.id==='cpill')return plOpen();
  if(t.id==='cout'){await flush();if(sb)await sb.auth.signOut();localStorage.removeItem('agenda-m-data');localStorage.removeItem('agenda-m-mama');location.reload()}});
 
 let tt;function toast(s){const t=$('toast');t.textContent=s;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2200)}
