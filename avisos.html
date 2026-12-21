@@ -1,0 +1,228 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Agenda M · avisos</title>
+<style>body{margin:0;font:17px/1.45 system-ui,sans-serif;background:#e9e6e1;color:#4a3428;padding:16px}main{max-width:640px;margin:0 auto}h1{font-size:26px;margin:0 0 6px}section{background:#f7f5f2;border-radius:16px;padding:14px 16px;margin:14px 0}h2{margin:0 0 6px;font-size:19px}
+ol{padding-left:20px;margin:6px 0}li{margin:4px 0}a.btn,button{display:block;width:100%;text-align:center;font:inherit;font-weight:800;border:0;border-radius:12px;min-height:50px;margin:8px 0;background:#4a3428;color:#fff;text-decoration:none;line-height:50px;cursor:pointer}button.c{background:#3cc84a}code{background:#e9e6e1;padding:1px 6px;border-radius:6px}textarea{position:absolute;left:-9999px}</style></head><body><main>
+<h1>Agenda M · avisos</h1>
+<p>Tres pasos, una sola vez. Mejor desde el ordenador.</p>
+<section><h2>1 · Crear la función</h2><button class="c" data-c="fn">Copiar el código de la función</button><a class="btn" href="https://supabase.com/dashboard/project/gvtfeklgfnbabjgapvov/functions" target="_blank">Abrir Edge Functions</a>
+<ol><li>Pulsa <b>Deploy a new function</b> → <b>Via Editor</b>.</li><li>Nombre: <code>agenda-avisos</code> (exactamente así).</li><li>Borra el código de ejemplo y pega el copiado.</li><li>Pulsa <b>Deploy function</b>.</li><li>En la pestaña <b>Details</b> (o Settings) de la función, apaga <b>Verify JWT</b> y guarda.</li></ol></section>
+<section><h2>2 · Tablas y reloj de los avisos</h2><button class="c" data-c="sql">Copiar el código SQL</button><a class="btn" href="https://supabase.com/dashboard/project/gvtfeklgfnbabjgapvov/sql/new" target="_blank">Abrir el editor SQL</a>
+<ol><li>Pega y pulsa <b>Run</b>. Debe salir una fila con un número.</li></ol></section>
+<section><h2>3 · En el móvil</h2><ol><li>Abre Agenda M desde el icono de la pantalla de inicio.</li><li>Logo → Configuración → <b>Avisos</b> → activa <b>Avisos en este dispositivo</b> y acepta el permiso.</li><li>Pulsa <b>Mandar un aviso de prueba</b>.</li><li>Elige con cuánta antelación, la víspera de los periodos, el resumen de la mañana y las tomas.</li></ol></section>
+<textarea id="fn">// Agenda M · función &quot;agenda-avisos&quot;: guarda los dispositivos que quieren avisos y, cada 5 minutos
+// (llamada desde pg_cron), manda los recordatorios de tus planes, periodos, tomas del pastillero y el resumen de la mañana.
+// Usa las mismas claves de avisos que Ekipo ML (tabla push_keys) y su propia tabla de dispositivos (agenda_subs).
+import webpush from &#x27;npm:web-push@3.6.7&#x27;;
+import { createClient } from &#x27;npm:@supabase/supabase-js@2&#x27;;
+
+const cors = {
+  &#x27;Access-Control-Allow-Origin&#x27;: &#x27;*&#x27;,
+  &#x27;Access-Control-Allow-Headers&#x27;: &#x27;authorization, x-client-info, apikey, content-type, x-cron&#x27;,
+  &#x27;Access-Control-Allow-Methods&#x27;: &#x27;POST, OPTIONS&#x27;,
+};
+const json = (o: unknown, status = 200) =&gt;
+  new Response(JSON.stringify(o), { status, headers: { ...cors, &#x27;Content-Type&#x27;: &#x27;application/json&#x27; } });
+const pad = (n: number) =&gt; String(n).padStart(2, &#x27;0&#x27;);
+const TOMA: Record&lt;string, string&gt; = { m: &#x27;mañana&#x27;, t: &#x27;tarde&#x27;, n: &#x27;noche&#x27; };
+const MES = [&#x27;ene&#x27;, &#x27;feb&#x27;, &#x27;mar&#x27;, &#x27;abr&#x27;, &#x27;may&#x27;, &#x27;jun&#x27;, &#x27;jul&#x27;, &#x27;ago&#x27;, &#x27;sep&#x27;, &#x27;oct&#x27;, &#x27;nov&#x27;, &#x27;dic&#x27;];
+
+// Hora de Madrid → instante real (UTC)
+function madrid(day: string, time: string): Date {
+  const [y, m, d] = day.split(&#x27;-&#x27;).map(Number);
+  const [hh, mm] = (time || &#x27;09:00&#x27;).split(&#x27;:&#x27;).map(Number);
+  const guess = new Date(Date.UTC(y, m - 1, d, hh, mm));
+  const off = new Intl.DateTimeFormat(&#x27;en-US&#x27;, { timeZone: &#x27;Europe/Madrid&#x27;, timeZoneName: &#x27;shortOffset&#x27; })
+    .formatToParts(guess).find((p) =&gt; p.type === &#x27;timeZoneName&#x27;)?.value || &#x27;GMT+1&#x27;;
+  const h = Number((off.match(/GMT([+-]\d+)/) || [])[1] || 1);
+  return new Date(guess.getTime() - h * 3600000);
+}
+const addDay = (day: string, n: number) =&gt; {
+  const [y, m, d] = day.split(&#x27;-&#x27;).map(Number);
+  const t = new Date(Date.UTC(y, m - 1, d + n));
+  return `${t.getUTCFullYear()}-${pad(t.getUTCMonth() + 1)}-${pad(t.getUTCDate())}`;
+};
+// Quién tiene a mamá ese día (igual que en Ekipo ML)
+function ownerOf(data: any, day: string): string {
+  const days = data.days || {}, free = data.free || {}, weeks = data.weeks || {};
+  if (day in days) return days[day] || &#x27;&#x27;;
+  if (free[day.slice(0, 7)]) return &#x27;&#x27;;
+  const [y, m, d] = day.split(&#x27;-&#x27;).map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  dt.setUTCDate(dt.getUTCDate() - ((dt.getUTCDay() + 6) % 7));
+  return weeks[`${dt.getUTCFullYear()}-${pad(dt.getUTCMonth() + 1)}-${pad(dt.getUTCDate())}`] || &#x27;&#x27;;
+}
+const falta = (min: number) =&gt; min &gt;= 1440 ? `en ${Math.round(min / 1440)} día(s)` : min &gt;= 60 ? `en ${Math.round(min / 60)} h` : `en ${Math.max(1, min)} min`;
+
+Deno.serve(async (req) =&gt; {
+  if (req.method === &#x27;OPTIONS&#x27;) return new Response(&#x27;ok&#x27;, { headers: cors });
+  const db = createClient(Deno.env.get(&#x27;SUPABASE_URL&#x27;)!, Deno.env.get(&#x27;SUPABASE_SERVICE_ROLE_KEY&#x27;)!);
+  let { data: k } = await db.from(&#x27;push_keys&#x27;).select(&#x27;pub,priv,cron&#x27;).eq(&#x27;id&#x27;, 1).maybeSingle();
+  const b = await req.json().catch(() =&gt; ({}));
+
+  if (b.action === &#x27;cron&#x27;) {
+    if (!k || !k.cron || req.headers.get(&#x27;x-cron&#x27;) !== k.cron) return json({ error: &#x27;no autorizado&#x27; }, 401);
+    webpush.setVapidDetails(&#x27;mailto:avisos@agendam.app&#x27;, k.pub, k.priv);
+    const now = Date.now();
+    const today = new Intl.DateTimeFormat(&#x27;en-CA&#x27;, { timeZone: &#x27;Europe/Madrid&#x27; }).format(new Date(now));
+    const dayNum = Number(today.slice(8));
+    const wd = (new Date(today + &#x27;T12:00:00Z&#x27;).getUTCDay() + 6) % 7;
+    const { data: subs } = await db.from(&#x27;agenda_subs&#x27;).select(&#x27;endpoint,user_id,sub,cfg&#x27;);
+    if (!subs || !subs.length) return json({ ok: true, sent: 0 });
+    const { data: st } = await db.from(&#x27;estado&#x27;).select(&#x27;data&#x27;).eq(&#x27;id&#x27;, 1).maybeSingle();
+    const mom = st?.data || {};
+    const cache: Record&lt;string, any&gt; = {};
+    let sent = 0;
+    const send = async (s: any, key: string, payload: Record&lt;string, unknown&gt;) =&gt; {
+      const { error } = await db.from(&#x27;push_sent&#x27;).insert({ k: (&#x27;am|&#x27; + s.endpoint + &#x27;|&#x27; + key).slice(0, 900) });
+      if (error) return; // ya avisado
+      await webpush.sendNotification(s.sub, JSON.stringify({ ...payload, badge: dayNum }))
+        .then(() =&gt; sent++)
+        .catch(async (e: { statusCode?: number }) =&gt; {
+          if (e.statusCode === 404 || e.statusCode === 410) await db.from(&#x27;agenda_subs&#x27;).delete().eq(&#x27;endpoint&#x27;, s.endpoint);
+        });
+    };
+    for (const s of subs) {
+      const cfg = s.cfg || {};
+      if (!(s.user_id in cache)) {
+        const { data: row } = await db.from(&#x27;agenda&#x27;).select(&#x27;data&#x27;).eq(&#x27;user_id&#x27;, s.user_id).maybeSingle();
+        cache[s.user_id] = row?.data || {};
+      }
+      const D = cache[s.user_id];
+      // 1) Planes: avisos con antelación (minutos). Sin hora cuentan como a las 9:00.
+      const leads: number[] = (Array.isArray(cfg.leads) ? cfg.leads : [60]).map(Number).filter((n: number) =&gt; n &gt; 0);
+      if (leads.length) for (const [day, list] of Object.entries&lt;any[]&gt;(D.ev || {})) {
+        if (day &lt; today || day &gt; addDay(today, 8)) continue;
+        for (const ev of list || []) {
+          const at = madrid(day, ev.t || &#x27;09:00&#x27;).getTime();
+          if (at &lt; now) continue;
+          const due = leads.filter((m) =&gt; now &gt;= at - m * 60000).sort((a, b) =&gt; a - b)[0];
+          if (!due) continue;
+          const [, m, d] = day.split(&#x27;-&#x27;);
+          const body = `${ev.x} · ${falta(Math.round((at - now) / 60000))}\n${Number(d)} ${MES[Number(m) - 1]}${ev.t ? &#x27; a las &#x27; + ev.t + (ev.e ? &#x27;–&#x27; + ev.e : &#x27;&#x27;) : &#x27;&#x27;}`;
+          await send(s, `ev|${day}|${ev.id || ev.x}|${due}`, { title: &#x27;📅 &#x27; + ev.x, body, k: &#x27;day:&#x27; + day });
+        }
+      }
+      // 2) Periodos: el día antes a la hora elegida (cfg.per = &quot;20:00&quot;), &quot;Mañana empieza…&quot;
+      if (cfg.per) {
+        const tomorrow = addDay(today, 1);
+        const at = madrid(today, cfg.per).getTime();
+        if (now &gt;= at &amp;&amp; now - at &lt; 3 * 3600000) for (const p of (D.per || [])) {
+          if (p.a !== tomorrow) continue;
+          const [, m, d] = p.b.split(&#x27;-&#x27;);
+          await send(s, `per|${p.id}|${p.a}`, { title: &#x27;🗓️ Mañana empieza: &#x27; + (p.t || &#x27;periodo&#x27;), body: p.a === p.b ? &#x27;Solo mañana&#x27; : `Hasta el ${Number(d)} ${MES[Number(m) - 1]}`, k: &#x27;day:&#x27; + p.a });
+        }
+      }
+      // 3) Resumen de la mañana (cfg.am = &quot;08:00&quot;): planes de hoy, periodo y quién tiene a mamá
+      if (cfg.am) {
+        const at = madrid(today, cfg.am).getTime();
+        if (now &gt;= at &amp;&amp; now - at &lt; 3 * 3600000) {
+          const evs = (D.ev || {})[today] || [];
+          const pers = (D.per || []).filter((p: any) =&gt; today &gt;= p.a &amp;&amp; today &lt;= p.b);
+          const o = ownerOf(mom, today);
+          const lines = [
+            ...pers.map((p: any) =&gt; &#x27;• &#x27; + (p.t || &#x27;Periodo&#x27;)),
+            ...evs.map((e: any) =&gt; &#x27;• &#x27; + (e.t ? e.t + &#x27; &#x27; : &#x27;&#x27;) + e.x),
+            ...(cfg.momc !== false ? ((mom.events || {})[today] || []).map((e: any) =&gt; &#x27;• &#x27; + (e.t ? e.t + &#x27; &#x27; : &#x27;&#x27;) + &#x27;Mamá: &#x27; + e.x) : []),
+          ];
+          const who = o === &#x27;M&#x27; ? &#x27;Esta semana mamá está contigo.&#x27; : o ? `Mamá está con ${o === &#x27;A&#x27; ? &#x27;Agustín&#x27; : o === &#x27;N&#x27; ? &#x27;Natalia&#x27; : o}.` : &#x27;&#x27;;
+          await send(s, `am|${today}`, { title: `☀️ Hoy, ${dayNum} ${MES[Number(today.slice(5, 7)) - 1]}`, body: (lines.length ? lines.join(&#x27;\n&#x27;) : &#x27;Nada apuntado para hoy.&#x27;) + (who ? &#x27;\n&#x27; + who : &#x27;&#x27;), k: &#x27;day:&#x27; + today, tag: &#x27;am-&#x27; + today });
+        }
+      }
+      // 4) Tomas del pastillero (cfg.med = {m,t,n,r,p,x}) — igual que en Ekipo ML
+      const M = cfg.med;
+      const meds: any[] = Array.isArray(D.meds) ? D.meds : [];
+      const taken = D.taken || {};
+      if (M &amp;&amp; meds.length) {
+        const pre = Math.max(0, Number(M.p) || 0), noFirst = Number(M.p) === -1, max = Number(M.x) || 0, every = Number(M.r) || 0;
+        const horas: Record&lt;string, string&gt; = { m: M.m || &#x27;&#x27;, t: M.t || &#x27;&#x27;, n: M.n || &#x27;&#x27; };
+        for (const kk of [&#x27;m&#x27;, &#x27;t&#x27;, &#x27;n&#x27;]) {
+          const hora = horas[kk];
+          if (!hora || taken[`${today}|${kk}`]) continue;
+          const list = meds
+            .map((m, ix) =&gt; [m, m.o &amp;&amp; m.o[kk] != null ? m.o[kk] : 1000 + ix])
+            .filter(([m]) =&gt; (m.q || {})[kk] &gt; 0 &amp;&amp; (!m.days || !m.days.length || m.days.includes(wd)))
+            .sort((a, b) =&gt; a[1] - b[1]).map(([m]) =&gt; m);
+          if (!list.length) continue;
+          const at = madrid(today, hora).getTime();
+          if (now &lt; at - pre * 60000) continue;
+          let slot: number;
+          if (now &lt; at) slot = -1;
+          else {
+            if (!every &amp;&amp; now - at &gt; 3600000) continue;
+            slot = every ? Math.floor((now - at) / (every * 60000)) : 0;
+            if (noFirst &amp;&amp; slot === 0) continue;
+            if (max &gt; 0 &amp;&amp; slot &gt;= max + (noFirst ? 1 : 0)) continue;
+            if (max === -1) {
+              const next = ([&#x27;m&#x27;, &#x27;t&#x27;, &#x27;n&#x27;]).slice([&#x27;m&#x27;, &#x27;t&#x27;, &#x27;n&#x27;].indexOf(kk) + 1).map((x) =&gt; horas[x]).filter(Boolean)[0];
+              if (next &amp;&amp; now &gt;= madrid(today, next).getTime()) continue;
+            }
+          }
+          const left = list.filter((m) =&gt; !taken[`${today}|${kk}|${m.id}`]);
+          if (!left.length) continue;
+          const names = left.map((m) =&gt; m.com).filter(Boolean).join(&#x27;, &#x27;);
+          const body = `${slot &lt; 0 ? &#x27;Dentro de &#x27; + Math.max(1, Math.round((at - now) / 60000)) + &#x27; min&#x27; : slot ? &#x27;Sigue sin marcar&#x27; : &#x27;Es la hora&#x27;} (${hora}): ${names}.\n${slot &lt; 0 ? &#x27;Prepara las pastillas.&#x27; : &#x27;Toca para marcarla como tomada.&#x27;}`;
+          await send(s, `med|${today}|${kk}|${slot}`, { title: `💊 Tu toma de la ${TOMA[kk]}`, body, k: `med:${today}|${kk}`, tag: `med-${today}-${kk}` });
+        }
+      }
+    }
+    await db.from(&#x27;push_sent&#x27;).delete().like(&#x27;k&#x27;, &#x27;am|%&#x27;).lt(&#x27;at&#x27;, new Date(now - 30 * 86400000).toISOString());
+    return json({ ok: true, sent });
+  }
+
+  // Resto: solo un usuario con sesión iniciada en Agenda M
+  const jwt = (req.headers.get(&#x27;Authorization&#x27;) || &#x27;&#x27;).replace(&#x27;Bearer &#x27;, &#x27;&#x27;);
+  const { data: { user } } = await db.auth.getUser(jwt);
+  if (!user) return json({ error: &#x27;no autorizado&#x27; }, 401);
+  if (!k) {
+    const v = webpush.generateVAPIDKeys();
+    await db.from(&#x27;push_keys&#x27;).insert({ id: 1, pub: v.publicKey, priv: v.privateKey, cron: crypto.randomUUID() });
+    ({ data: k } = await db.from(&#x27;push_keys&#x27;).select(&#x27;pub,priv,cron&#x27;).eq(&#x27;id&#x27;, 1).maybeSingle());
+  }
+  if (b.action === &#x27;key&#x27;) return json({ key: k!.pub });
+  if (b.action === &#x27;sub&#x27; &amp;&amp; b.sub?.endpoint) {
+    const { error } = await db.from(&#x27;agenda_subs&#x27;).upsert({ endpoint: b.sub.endpoint, user_id: user.id, sub: b.sub, cfg: b.cfg || {} });
+    return json({ ok: !error, error: error?.message });
+  }
+  if (b.action === &#x27;unsub&#x27; &amp;&amp; b.endpoint) {
+    await db.from(&#x27;agenda_subs&#x27;).delete().eq(&#x27;endpoint&#x27;, b.endpoint).eq(&#x27;user_id&#x27;, user.id);
+    return json({ ok: true });
+  }
+  if (b.action === &#x27;test&#x27;) {
+    webpush.setVapidDetails(&#x27;mailto:avisos@agendam.app&#x27;, k!.pub, k!.priv);
+    const { data: subs } = await db.from(&#x27;agenda_subs&#x27;).select(&#x27;endpoint,sub&#x27;).eq(&#x27;user_id&#x27;, user.id);
+    const s = (subs || []).find((x) =&gt; x.endpoint === b.endpoint);
+    if (!s) return json({ ok: false, error: &#x27;dispositivo no apuntado&#x27; });
+    const r = await webpush.sendNotification(s.sub, JSON.stringify({ title: &#x27;🔔 Agenda M&#x27;, body: &#x27;Los avisos funcionan en este dispositivo.&#x27; })).then(() =&gt; true).catch(() =&gt; false);
+    return json({ ok: r });
+  }
+  return json({ ok: false });
+});
+</textarea><textarea id="sql">-- Agenda M · avisos. Pegar en Supabase → SQL Editor → Run (una sola vez).
+-- Usa las mismas claves de avisos que Ekipo ML; si no existen, se crean solas.
+create table if not exists public.push_keys (id int primary key, pub text not null, priv text not null);
+alter table public.push_keys add column if not exists cron text;
+alter table public.push_keys enable row level security;
+update public.push_keys set cron = gen_random_uuid()::text where cron is null;
+create table if not exists public.push_sent (k text primary key, at timestamptz default now());
+alter table public.push_sent enable row level security;
+create table if not exists public.agenda_subs (
+  endpoint text primary key,
+  user_id uuid not null references auth.users on delete cascade,
+  sub jsonb not null,
+  cfg jsonb not null default &#x27;{}&#x27;::jsonb,
+  created_at timestamptz default now()
+);
+alter table public.agenda_subs enable row level security;
+-- Sin políticas: solo la función &quot;agenda-avisos&quot; las lee y escribe.
+create extension if not exists pg_cron;
+create extension if not exists pg_net;
+select cron.schedule(&#x27;agenda-avisos&#x27;, &#x27;*/5 * * * *&#x27;, $$
+  select net.http_post(
+    url := &#x27;https://gvtfeklgfnbabjgapvov.supabase.co/functions/v1/agenda-avisos&#x27;,
+    headers := jsonb_build_object(&#x27;Content-Type&#x27;, &#x27;application/json&#x27;, &#x27;x-cron&#x27;, (select cron from public.push_keys where id = 1)),
+    body := &#x27;{&quot;action&quot;:&quot;cron&quot;}&#x27;::jsonb
+  )
+$$);
+</textarea>
+<script>document.addEventListener('click',async e=>{const b=e.target.closest('[data-c]');if(!b)return;const t=document.getElementById(b.dataset.c);const old=b.textContent;
+try{await navigator.clipboard.writeText(t.value)}catch(x){t.select();document.execCommand('copy')}b.textContent='✓ Copiado';setTimeout(()=>b.textContent=old,2500)});</script>
+</main></body></html>

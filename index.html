@@ -271,10 +271,15 @@ nav .in{display:flex;justify-content:space-around;max-width:700px;margin:0 auto}
 .crow:first-child{border-top:0}
 .ci{font-size:20px;text-align:center}.ct{font-weight:800;font-size:17px}.cv{color:var(--soft);font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:10em}.ca{color:var(--soft);font-size:20px}
 .tgl2{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--bg);border-radius:14px;padding:10px 12px;font-weight:800;font-size:15px;color:var(--ink)}
+.sheet .tgl2{display:flex;color:var(--ink);font-size:15px;font-weight:800}
 .tgl2 small{display:block;font-size:12.5px;color:var(--soft);font-weight:700}
 .tgl2 input{width:24px;height:24px;flex:none}
 .sb2{background:var(--sub);border-radius:11px;min-height:40px;padding:0 14px;font-weight:900;flex:none}
 .cin{min-height:40px;border:2px solid var(--hl);border-radius:12px;background:var(--bg);padding:4px 10px;font-weight:800}
+.tin{min-height:40px;border:2px solid var(--hl);border-radius:10px;background:var(--card);padding:2px 6px;font-size:16px;font-weight:800;color:var(--ink);flex:none}
+.plq .tin{width:100%;margin-top:4px}
+.sheet .tgl2 input.tin{width:118px;flex:none;min-height:40px}
+.tgl2>span{flex:1}
 .rin{display:grid;gap:6px}.rin input{min-height:44px;border:2px solid var(--hl);border-radius:12px;background:var(--bg);padding:6px 10px;font-size:16px;font-weight:700;color:var(--ink)}.rin button{background:var(--btn);color:var(--btnt);border-radius:12px;min-height:44px;font-weight:900}
 .ths{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .ths button{padding:0;border:3px solid transparent;overflow:hidden;display:grid;text-align:center;border-radius:12px;background:var(--bg)}
@@ -343,7 +348,7 @@ nav .in{display:flex;justify-content:space-around;max-width:700px;margin:0 auto}
 <script src="config.js"></script>
 <script>
 {
-const APPV='20261221000004';
+const APPV='20261221082613';
 const CFG=window.AGENDA||{};
 const $=id=>document.getElementById(id);
 const MES=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'],WS=['dom','lun','mar','mié','jue','vie','sáb'],WL=['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
@@ -728,6 +733,23 @@ $('pillin').addEventListener('click',e=>{const t=e.target.closest('button');if(!
  if(t.id==='pfok'){plRead();for(const k of ['com','act','dose','why','note'])plF[k]=(plF[k]||'').trim();if(!plF.com){toast('Pon el nombre del medicamento');return}if(!PLT.some(([k])=>plF.q[k]>0)){toast('Pon al menos una toma');return}
   const L=meds();if(plE){const i=L.findIndex(x=>x.id===plE);if(i>=0)L[i]=plF}else{plF.id='m'+Date.now().toString(36);L.push(plF)}D.meds=L;save();plDraw();toast(plE?'Medicamento guardado':'Medicamento añadido')}});
 
+/* ---------- avisos (push) ---------- */
+const isIOS=/iP(hone|ad|od)/.test(navigator.userAgent),standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+const LP=[15,60,180,1440,2880],fmtL2=m=>m%1440===0?(m/1440===1?'1 día':m/1440+' días'):m%60===0?(m/60===1?'1 hora':m/60+' horas'):m+' min';
+function avCfg(){PF.av??={};const A=PF.av;A.leads??=[60];A.per??='20:00';A.am??='';A.med??={on:false,m:'09:00',t:'15:00',n:'22:00',p:0,r:30,x:0};return A}
+const b64u=t=>{const p='='.repeat((4-t.length%4)%4),b=atob((t+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))};
+async function fn(body){if(!sb||!SESS)throw new Error('sin conexión');const {data,error}=await sb.functions.invoke('agenda-avisos',{body});if(error)throw error;return data}
+const cfgOut=()=>{const A=avCfg();return {leads:A.leads,per:A.per||'',am:A.am||'',momc:PF.momc,med:A.med.on?{m:A.med.m,t:A.med.t,n:A.med.n,p:A.med.p,r:A.med.r,x:A.med.x}:null}};
+async function pushOn(){if(!('serviceWorker' in navigator)||!('PushManager' in window)){toast(isIOS&&!standalone?'Primero añade la app a la pantalla de inicio y ábrela desde el icono':'Este dispositivo no permite avisos');return false}
+ const perm=await Notification.requestPermission();if(perm!=='granted'){toast('Sin permiso para avisos. Actívalo en los ajustes del móvil');return false}
+ try{const reg=await navigator.serviceWorker.ready;const {key}=await fn({action:'key'});let sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(key)});
+  const r=await fn({action:'sub',sub:sub.toJSON(),cfg:cfgOut()});if(!r||!r.ok)throw new Error(r&&r.error||'');PF.push=true;PF.ep=sub.endpoint;savePF();toast('Avisos activados en este dispositivo');return true}catch(e){toast('No se pudieron activar todavía. ¿Están hechos los pasos en Supabase?');return false}}
+async function pushOff(){try{const reg=await navigator.serviceWorker.ready;const sub=await reg.pushManager.getSubscription();if(sub){await fn({action:'unsub',endpoint:sub.endpoint}).catch(()=>{});await sub.unsubscribe()}}catch(e){}PF.push=false;PF.ep='';savePF();toast('Avisos desactivados en este dispositivo')}
+let rsT;function resub(){savePF();clearTimeout(rsT);rsT=setTimeout(async()=>{if(!PF.push)return;try{const reg=await navigator.serviceWorker.ready;const sub=await reg.pushManager.getSubscription();if(sub)await fn({action:'sub',sub:sub.toJSON(),cfg:cfgOut()})}catch(e){}},600)}
+function openFrom(k){if(!k)return;if(k.startsWith('day:'))return openDay(k.slice(4));const m=/^med:(\d{4}-\d\d-\d\d)\|([mtn])$/.exec(k);if(m){if(m[1]===todayK()){hoyK=m[2];drawHoy()}else plOpen()}}
+if(navigator.serviceWorker)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.open)openFrom(e.data.open)});
+setTimeout(()=>{const q=new URLSearchParams(location.search).get('open');if(q){openFrom(q);history.replaceState(null,'',location.pathname)}},900);
+
 /* ---------- configuración (mismo menú que Ekipo ML) ---------- */
 let CP='';
 const CT={vista:['📅','Vista'],apar:['🎨','Tema y fondo'],tipos:['🏷️','Tipos y colores'],most:['👁️','Mostrar'],avis:['🔔','Avisos'],pill:['💊','Pastillero'],seg:['🔒','Seguridad'],dat:['💾','Datos']};
@@ -735,7 +757,7 @@ const VNAME={last:'La última','12':'Año','6':'6 meses','4':'4 meses','2':'2 me
 function openCfg(){CP='';drawCfg();openSheet('cfg')}
 const tg=(id,t,sm,on)=>`<label class="tgl2"><span>${t}${sm?`<small>${sm}</small>`:''}</span><input type="checkbox" id="${id}" ${on?'checked':''}></label>`;
 const sg=(pk,opts)=>`<div class="seg" data-pk="${pk}">${opts.map(([v,t])=>`<button data-pv="${v}" aria-pressed="${String(PF[pk])===v}">${t}</button>`).join('')}</div>`;
-function cvOf(k){const em=SESS&&SESS.user?SESS.user.email:'';return {vista:VNAME[PF.view]||'',apar:PF.auto?'Según la época':PF.th!=='ninguno'?TH[PF.th].n:(BGS.find(x=>x[1]===PF.bg)||[0,0,PF.bg==='foto'?'Foto propia':''])[2],tipos:Object.keys(D.cats).length+' tipos',most:[PF.fest&&'Festivos',PF.wn&&'Nº semana',PF.momc&&'Mamá'].filter(Boolean).join(', '),avis:PF.badge?'Número en el icono':'',pill:meds().length?meds().length+' medicamento'+(meds().length>1?'s':''):'Vacío',seg:localStorage.getItem('agenda-m-pin')?'Con código':'',dat:em}[k]||''}
+function cvOf(k){const em=SESS&&SESS.user?SESS.user.email:'';return {vista:VNAME[PF.view]||'',apar:PF.auto?'Según la época':PF.th!=='ninguno'?TH[PF.th].n:(BGS.find(x=>x[1]===PF.bg)||[0,0,PF.bg==='foto'?'Foto propia':''])[2],tipos:Object.keys(D.cats).length+' tipos',most:[PF.fest&&'Festivos',PF.wn&&'Nº semana',PF.momc&&'Mamá'].filter(Boolean).join(', '),avis:PF.push?'Activados':'Desactivados',pill:meds().length?meds().length+' medicamento'+(meds().length>1?'s':''):'Vacío',seg:localStorage.getItem('agenda-m-pin')?'Con código':'',dat:em}[k]||''}
 function drawCfg(){const top=`<div class="ctop">${CP?'<button id="cback">‹ Atrás</button>':'<span></span>'}<h3>${CP?CT[CP][1]:'Configuración'}</h3><button id="cok">Cerrar</button></div>`;let h='';
  if(!CP)h=`<p class="empty">Casi todo se guarda solo en este dispositivo. Tus planes, periodos y pastillero se guardan en tu cuenta.</p><div class="cmenu">${Object.entries(CT).map(([k,[ic,t]])=>`<button class="crow" data-go="${k}"><span class="ci">${ic}</span><span class="ct">${t}</span><span class="cv">${esc(cvOf(k))}</span><span class="ca">›</span></button>`).join('')}</div>`;
  else if(CP==='vista')h=`<div class="sl">Vista al abrir</div>${sg('view',Object.entries(VNAME))}<div class="sl">Al abrir, empezar en</div>${sg('start',[['hoy','El mes actual'],['last','Donde lo dejé']])}`;
@@ -749,7 +771,17 @@ function drawCfg(){const top=`<div class="ctop">${CP?'<button id="cback">‹ Atr
   <div class="sl">Tamaño de letra</div>${sg('size',[['s','Pequeña'],['m','Normal'],['l','Grande']])}`}
  else if(CP==='tipos')h=`<p class="empty">El tipo es para qué es cada cosa. Cada plan o periodo puede llevar además su propio color.</p>`+Object.entries(D.cats).map(([k,c])=>`<div class="cat"><input type="color" value="${c.c}" data-cc="${k}" aria-label="Color de ${esc(c.n)}"><input type="text" value="${esc(c.n)}" data-cn="${k}" aria-label="Nombre" class="cin"></div>`).join('');
  else if(CP==='most')h=tg('cfest','Festivos de la Comunidad Valenciana','Punto rojo en el día. Los locales de cada pueblo no salen.',PF.fest)+tg('cwn','Números de semana','A la izquierda de cada semana',PF.wn)+tg('cmomc','Citas de mamá','Las que se apuntan en Ekipo ML, solo para verlas',PF.momc)+tg('choyb','Franja de tomas de hoy','Encima de la barra de abajo, si tienes medicación',PF.hoyb!==false);
- else if(CP==='avis')h=tg('cbadge','Número del día en el icono','En iPhone, con la app instalada en la pantalla de inicio. Se actualiza al abrirla.',PF.badge)+`<p class="empty">Los recordatorios de tus planes y de las tomas del pastillero, como los de Ekipo ML, llegarán en la próxima actualización.</p>`;
+ else if(CP==='avis'){const A=avCfg(),M=A.med,ios=isIOS&&!standalone;
+  h=tg('cpush','Avisos en este dispositivo',ios?'En iPhone, primero añade la app a la pantalla de inicio y ábrela desde el icono':'Te llegan aunque la app esté cerrada',!!PF.push)+(PF.push?'<button id="ptest" class="bigb">Mandar un aviso de prueba</button>':'')+
+  `<div class="sl">Tus planes: avisarme antes</div><div class="seg" id="avl">${[[0,'Sin aviso'],...LP.map(m=>[m,fmtL2(m)])].map(([m,t])=>`<button data-avl="${m}" aria-pressed="${m?A.leads.includes(m):!A.leads.length}">${t}</button>`).join('')}</div><p class="empty">Puedes elegir varios. Los planes sin hora cuentan como a las 9:00.</p>
+  <label class="tgl2"><span>Avisarme la víspera de un periodo<small>"Mañana empieza…" (vacaciones, turnos…)</small></span><input type="time" id="avper" value="${A.per||''}" class="tin"></label>
+  <label class="tgl2"><span>Resumen de la mañana<small>Tus planes de hoy y con quién está mamá. Deja la hora vacía para no recibirlo.</small></span><input type="time" id="avam" value="${A.am||''}" class="tin"></label>
+  <div class="sl">⏰ Tomas del pastillero</div>${tg('avmed','Recordarme mis tomas','A la hora de cada toma, si no la has marcado',M.on)}
+  ${M.on?`<div class="plq">${[['m','Mañana'],['t','Tarde'],['n','Noche']].map(([k,n])=>`<label style="color:var(--ink)">${n}<input type="time" data-avh="${k}" value="${M[k]||''}" class="tin"></label>`).join('')}</div>
+  <div class="sl">Primer aviso</div><div class="seg">${[[-1,'No'],[0,'A la hora'],[15,'15 min antes'],[30,'30 min antes'],[60,'1 hora antes']].map(([v,t])=>`<button data-avm="p" data-v="${v}" aria-pressed="${(M.p||0)==v}">${t}</button>`).join('')}</div>
+  <div class="sl">Si sigue sin marcar, volver a avisar</div><div class="seg">${[[0,'No repetir'],[15,'Cada 15 min'],[30,'Cada 30 min'],[60,'Cada hora'],[120,'Cada 2 horas']].map(([v,t])=>`<button data-avm="r" data-v="${v}" aria-pressed="${(M.r||0)==v}">${t}</button>`).join('')}</div>
+  <div class="sl">Hasta cuándo</div><div class="seg">${[[0,'Hasta que la marque'],[3,'Máximo 3 veces'],[-1,'Hasta la siguiente toma']].map(([v,t])=>`<button data-avm="x" data-v="${v}" aria-pressed="${(M.x||0)==v}">${t}</button>`).join('')}</div>`:''}
+  <div class="sl">Icono</div>`+tg('cbadge','Número del día en el icono','Con los avisos activados, cada aviso pone en el icono el número de hoy',PF.badge)+(PF.push?'':'<p class="empty">Activa arriba los avisos para que lleguen.</p>')}
  else if(CP==='pill')h=`<button id="cpill" class="bigb">💊 Abrir el pastillero</button><p class="empty">Aquí apuntas tu medicación y marcas las tomas. Solo lo ves tú.</p>`;
  else if(CP==='seg'){const on=!!localStorage.getItem('agenda-m-pin');h=`<div class="sl">Contraseña de tu cuenta</div><div class="rin"><input type="password" id="pw0" placeholder="Contraseña actual" autocomplete="current-password" aria-label="Contraseña actual"><input type="password" id="pw1" placeholder="Nueva contraseña" autocomplete="new-password" aria-label="Nueva contraseña"><input type="password" id="pw2" placeholder="Repítela" autocomplete="new-password" aria-label="Repite la contraseña"><button id="pwok">Cambiar</button></div><p class="empty" id="pwmsg" role="status"></p>
   ${tg('clock','Pedir código al abrir en este dispositivo','Un código de 4 cifras, por si alguien coge tu teléfono',on||PINSET)}
@@ -761,7 +793,11 @@ function drawCfg(){const top=`<div class="ctop">${CP?'<button id="cback">‹ Atr
 let PINSET=false;
 $('cfgin').addEventListener('input',e=>{const x=e.target;if(x.dataset.cc){D.cats[x.dataset.cc].c=x.value;save();render(true)}if(x.dataset.cn){D.cats[x.dataset.cn].n=x.value.trim()||DEFCATS[x.dataset.cn]?.n||'Tipo';save();render(true)}});
 $('cfgin').addEventListener('change',async e=>{const x=e.target,m={cauto:'auto',cfest:'fest',cwn:'wn',cmomc:'momc',choyb:'hoyb'};
- if(m[x.id]){PF[m[x.id]]=x.checked;savePF();render(true);drawCfg();return}
+ if(m[x.id]){PF[m[x.id]]=x.checked;savePF();render(true);drawCfg();if(x.id==='cmomc')resub();return}
+ if(x.id==='cpush'){x.disabled=true;const ok=x.checked?await pushOn():(await pushOff(),false);x.disabled=false;drawCfg();return}
+ if(x.id==='avper'){avCfg().per=x.value;resub();return}if(x.id==='avam'){avCfg().am=x.value;resub();return}
+ if(x.id==='avmed'){avCfg().med.on=x.checked;resub();drawCfg();return}
+ if(x.dataset.avh){avCfg().med[x.dataset.avh]=x.value;resub();return}
  if(x.id==='cfoto'&&x.files&&x.files[0]){const f=x.files[0],img=new Image();img.onload=()=>{const c=document.createElement('canvas'),sc=Math.min(1,1400/Math.max(img.width,img.height));c.width=img.width*sc;c.height=img.height*sc;c.getContext('2d').drawImage(img,0,0,c.width,c.height);try{localStorage.setItem('agenda-m-foto',c.toDataURL('image/jpeg',.8));PF.bg='foto';PF.th='ninguno';PF.auto=false;savePF();applyTheme();drawCfg()}catch(_){toast('La foto es demasiado grande')}};img.src=URL.createObjectURL(f);return}
  if(x.id==='clock'){if(x.checked){PINSET=true;drawCfg()}else{localStorage.removeItem('agenda-m-pin');localStorage.removeItem('agenda-m-bio');PINSET=false;drawCfg();toast('Código quitado')}return}
  if(x.id==='cbadge'){PF.badge=x.checked;savePF();if(PF.badge){try{if('Notification' in window&&Notification.permission==='default')await Notification.requestPermission()}catch(_){}if(navigator.setAppBadge)navigator.setAppBadge(new Date().getDate()).then(()=>toast('Listo: el icono muestra el día')).catch(()=>toast('Este dispositivo no deja poner número en el icono'));else toast('Este dispositivo no deja poner número en el icono. En iPhone, instala la app en la pantalla de inicio.')}else if(navigator.clearAppBadge)navigator.clearAppBadge().catch(()=>{})}});
@@ -772,6 +808,9 @@ $('cfgin').addEventListener('click',async e=>{const t=e.target.closest('button')
  if(t.dataset.th){PF.th=t.dataset.th;PF.auto=false;savePF();applyTheme();return drawCfg()}
  if(t.dataset.bg){PF.bg=t.dataset.bg;PF.th='ninguno';PF.auto=false;savePF();applyTheme();return drawCfg()}
  if(t.id==='cpill')return plOpen();
+ if(t.id==='ptest'){try{const r=await fn({action:'test',endpoint:PF.ep});toast(r&&r.ok?'Aviso de prueba enviado':'No ha llegado. Desactiva y vuelve a activar los avisos')}catch(_){toast('No se pudo. ¿Están hechos los pasos en Supabase?')}return}
+ if(t.dataset.avl!==undefined){const A=avCfg(),m=+t.dataset.avl;if(!m)A.leads=[];else{A.leads=A.leads.includes(m)?A.leads.filter(x=>x!==m):[...A.leads,m].sort((a,b)=>a-b)}resub();return drawCfg()}
+ if(t.dataset.avm){avCfg().med[t.dataset.avm]=+t.dataset.v;resub();return drawCfg()}
  if(t.id==='cbak'){const blob=new Blob([JSON.stringify(D,null,1)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='agenda-m-'+todayK()+'.json';document.body.appendChild(a);a.click();a.remove();toast('Copia descargada');return}
  if(t.id==='cout'){await flush();if(sb)await sb.auth.signOut();for(const k of ['agenda-m-data','agenda-m-mama','agenda-m-pin','agenda-m-bio'])localStorage.removeItem(k);location.reload();return}
  if(t.id==='pwok'){const m=$('pwmsg'),a0=$('pw0').value,a1=$('pw1').value,a2=$('pw2').value;if(!sb||!SESS){m.textContent='Sin conexión. Prueba más tarde.';return}if(!a0){m.textContent='Escribe primero la contraseña actual.';return}if(a1.length<6){m.textContent='La nueva necesita al menos 6 caracteres.';return}if(a1!==a2){m.textContent='Las dos nuevas no coinciden.';return}
