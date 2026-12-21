@@ -349,7 +349,7 @@ nav .in{display:flex;justify-content:space-around;max-width:700px;margin:0 auto}
 <script src="config.js"></script>
 <script>
 {
-const APPV='20261221204422';
+const APPV='20261221230438';
 const CFG=window.AGENDA||{};
 const $=id=>document.getElementById(id);
 const MES=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'],WS=['dom','lun','mar','mié','jue','vie','sáb'],WL=['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
@@ -739,7 +739,8 @@ const isIOS=/iP(hone|ad|od)/.test(navigator.userAgent),standalone=matchMedia('(d
 const LP=[15,60,180,1440,2880],fmtL2=m=>m%1440===0?(m/1440===1?'1 día':m/1440+' días'):m%60===0?(m/60===1?'1 hora':m/60+' horas'):m+' min';
 function avCfg(){PF.av??={};const A=PF.av;A.leads??=[60];A.per??='20:00';A.am??='';A.med??={on:false,m:'09:00',t:'15:00',n:'22:00',p:0,r:30,x:0};return A}
 const b64u=t=>{const p='='.repeat((4-t.length%4)%4),b=atob((t+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))};
-async function fn(body){if(!sb||!SESS)throw new Error('sin conexión');const {data,error}=await sb.functions.invoke('agenda-avisos',{body});if(error)throw error;return data}
+let FNN=localStorage.getItem('agenda-m-fn')||'agenda-avisos';
+async function fn(body){if(!sb||!SESS)throw new Error('sin conexión');for(const n of [FNN,...['agenda-avisos','swift-service'].filter(x=>x!==FNN)]){const {data,error}=await sb.functions.invoke(n,{body});if(error&&error.context&&error.context.status===404)continue;if(error)throw error;if(n!==FNN){FNN=n;localStorage.setItem('agenda-m-fn',n)}return data}throw new Error('No encuentro la función de avisos en Supabase')}
 const cfgOut=()=>{const A=avCfg();return {leads:A.leads,per:A.per||'',am:A.am||'',momc:PF.momc,med:A.med.on?{m:A.med.m,t:A.med.t,n:A.med.n,p:A.med.p,r:A.med.r,x:A.med.x}:null}};
 async function errTxt(e){try{if(e&&e.context&&typeof e.context.text==='function'){const st=e.context.status;const t=(await e.context.text()).slice(0,120);return (st?'HTTP '+st+' ':'')+t}}catch(_){}return (e&&(e.name&&e.name!=='Error'?e.name+': ':'')+(e.message||String(e)))||'desconocido'}
 async function pushOn(){if(!('serviceWorker' in navigator)||!('PushManager' in window)){toast(isIOS&&!standalone?'Primero añade la app a la pantalla de inicio y ábrela desde el icono':'Este dispositivo no permite avisos');return false}
