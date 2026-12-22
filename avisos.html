@@ -150,6 +150,22 @@ Deno.serve(async (req) =&gt; {
           await send(s, `ev|${day}|${ev.id || ev.x}|${due}`, { title: '📅 ' + ev.x, body, k: 'day:' + day });
         }
       }
+      // 1b) Recordatorios (pestaña Recordatorios): aviso a su hora (o X min antes). Los urgentes insisten
+      //     cada 5 minutos hasta 2 horas o hasta que se marquen como hechos.
+      for (const r of (Array.isArray(D.rem) ? D.rem : [])) {
+        if (r.dn || !r.d || r.d &gt; addDay(today, 2)) continue;
+        const at = madrid(r.d, r.t || '09:00').getTime();
+        const lead = Number(r.lead) || 0;
+        const [, m, d] = r.d.split('-');
+        const when = `${Number(d)} ${MES[Number(m) - 1]}${r.t ? ' · ' + r.t : ''}`;
+        if (lead &gt;= 0 &amp;&amp; now &gt;= at - lead * 60000 &amp;&amp; now - (at - lead * 60000) &lt; 3 * 3600000) {
+          await send(s, `rm|${r.id}|${r.d}|${r.t || ''}|${lead}`, { title: (r.urg ? '🚨 ' : '⏰ ') + r.x, body: lead ? `${when} (${falta(Math.round((at - now) / 60000))})` : when + (r.n ? '\n' + r.n : ''), k: 'rem:' + r.id, tag: 'rem-' + r.id });
+        }
+        if (r.urg &amp;&amp; now &gt;= at &amp;&amp; now - at &lt;= 2 * 3600000) {
+          const slot = Math.floor((now - at) / 300000);
+          if (slot &gt; 0) await send(s, `rmu|${r.id}|${r.d}|${r.t || ''}|${slot}`, { title: '🚨 ' + r.x, body: `Urgente · sin marcar desde las ${r.t || '09:00'}`, k: 'rem:' + r.id, tag: 'rem-' + r.id });
+        }
+      }
       // 2) Periodos: el día antes a la hora elegida (cfg.per = "20:00"), "Mañana empieza…"
       if (cfg.per) {
         const tomorrow = addDay(today, 1);
@@ -172,6 +188,8 @@ Deno.serve(async (req) =&gt; {
             ...evs.map((e: any) =&gt; '• ' + (e.t ? e.t + ' ' : '') + (e.ty === 'tarea' ? '☐ ' : e.ty === 'cump' ? '🎂 ' : e.ty === 'blk' ? '🔒 ' : '') + e.x),
             ...(cfg.momc !== false ? ((mom.events || {})[today] || []).map((e: any) =&gt; '• ' + (e.t ? e.t + ' ' : '') + 'Mamá: ' + e.x) : []),
           ];
+          const rs = (Array.isArray(D.rem) ? D.rem : []).filter((r: any) =&gt; !r.dn &amp;&amp; r.d &amp;&amp; r.d &lt;= today);
+          for (const r of rs) lines.push('• ' + (r.d &lt; today ? '⚠️ ' : '☐ ') + (r.t &amp;&amp; r.d === today ? r.t + ' ' : '') + r.x);
           const who = o === 'M' ? 'Esta semana mamá está contigo.' : o ? `Mamá está con ${o === 'A' ? 'Agustín' : o === 'N' ? 'Natalia' : o}.` : '';
           await send(s, `am|${today}`, { title: `☀️ Hoy, ${dayNum} ${MES[Number(today.slice(5, 7)) - 1]}`, body: (lines.length ? lines.join('\n') : 'Nada apuntado para hoy.') + (who ? '\n' + who : ''), k: 'day:' + today, tag: 'am-' + today });
         }
