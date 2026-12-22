@@ -1,31 +1,16 @@
 <!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Agenda M · avisos</title>
 <style>body{margin:0;font:17px/1.45 system-ui,sans-serif;background:#e9e6e1;color:#4a3428;padding:16px}main{max-width:640px;margin:0 auto}h1{font-size:26px;margin:0 0 6px}section{background:#f7f5f2;border-radius:16px;padding:14px 16px;margin:14px 0}h2{margin:0 0 6px;font-size:19px}
 ol{padding-left:20px;margin:6px 0}li{margin:4px 0}a.btn,button{display:block;width:100%;text-align:center;font:inherit;font-weight:800;border:0;border-radius:12px;min-height:50px;margin:8px 0;background:#4a3428;color:#fff;text-decoration:none;line-height:50px;cursor:pointer}button.c{background:#3cc84a}code{background:#e9e6e1;padding:1px 6px;border-radius:6px}textarea{position:absolute;left:-9999px}</style></head><body><main>
-<h1>Agenda M · avisos</h1>
-<section style="border:3px solid #3cc84a"><h2>Hacerla nueva bien (22-dic)</h2><ol>
-<li>Abre <a href="https://supabase.com/dashboard/project/gvtfeklgfnbabjgapvov/functions" target="_blank">Edge Functions</a> → <b>swift-service</b> → pestaña <b>Details</b> → abajo del todo <b>Delete function</b>.</li>
-<li>Vuelve a Edge Functions → <b>Deploy a new function</b> → <b>Via Editor</b>.</li>
-<li>Borra lo que trae, pulsa aquí <button class="c" data-c="fn">Copiar el código</button> y pégalo.</li>
-<li>Abajo, en el nombre, borra el que pone y escribe <b>agenda-avisos</b>. Luego <b>Deploy function</b>.</li>
-<li>Cuando termine: pestaña <b>Details</b> → apaga <b>Verify JWT</b> → <b>Save changes</b>.</li>
-<li><button class="c" data-c="fix">Copiar el SQL del reloj</button> → <a href="https://supabase.com/dashboard/project/gvtfeklgfnbabjgapvov/sql/new" target="_blank">editor SQL</a> → pegar → <b>Run</b>.</li>
-<li>En el móvil: cierra Agenda M, ábrela, activa los avisos y pulsa <b>Mandar un aviso de prueba</b>.</li></ol></section>
-<p>Pasos originales (ya hechos):</p>
-<section><h2>1 · Crear la función</h2><button class="c" data-c="fn">Copiar el código de la función</button><a class="btn" href="https://supabase.com/dashboard/project/gvtfeklgfnbabjgapvov/functions" target="_blank">Abrir Edge Functions</a>
-<ol><li>Pulsa <b>Deploy a new function</b> → <b>Via Editor</b>.</li><li>Nombre: <code>agenda-avisos</code> (exactamente así).</li><li>Borra el código de ejemplo y pega el copiado.</li><li>Pulsa <b>Deploy function</b>.</li><li>En la pestaña <b>Details</b> (o Settings) de la función, apaga <b>Verify JWT</b> y guarda.</li></ol></section>
-<section><h2>2 · Tablas y reloj de los avisos</h2><button class="c" data-c="sql">Copiar el código SQL</button><a class="btn" href="https://supabase.com/dashboard/project/gvtfeklgfnbabjgapvov/sql/new" target="_blank">Abrir el editor SQL</a>
-<ol><li>Pega y pulsa <b>Run</b>. Debe salir una fila con un número.</li></ol></section>
-<section><h2>3 · En el móvil</h2><ol><li>Abre Agenda M desde el icono de la pantalla de inicio.</li><li>Logo → Configuración → <b>Avisos</b> → activa <b>Avisos en este dispositivo</b> y acepta el permiso.</li><li>Pulsa <b>Mandar un aviso de prueba</b>.</li><li>Elige con cuánta antelación, la víspera de los periodos, el resumen de la mañana y las tomas.</li></ol></section>
-<textarea id="fix">-- Agenda M · el reloj de los avisos apunta a la función &quot;swift-service&quot; (el nombre que le puso Supabase).
--- Pegar en Supabase → SQL Editor → Run.
-select cron.schedule(&#x27;agenda-avisos&#x27;, &#x27;*/5 * * * *&#x27;, $$
-  select net.http_post(
-    url := &#x27;https://gvtfeklgfnbabjgapvov.supabase.co/functions/v1/agenda-avisos&#x27;,
-    headers := jsonb_build_object(&#x27;Content-Type&#x27;, &#x27;application/json&#x27;, &#x27;x-cron&#x27;, (select cron from public.push_keys where id = 1)),
-    body := &#x27;{&quot;action&quot;:&quot;cron&quot;}&#x27;::jsonb
-  )
-$$);
-</textarea><textarea id="fn">// Agenda M · función "agenda-avisos": guarda los dispositivos que quieren avisos y, cada 5 minutos
+<h1>Avisos de Agenda M</h1>
+<section><h2>Lo único que tienes que hacer</h2>
+<ol>
+<li><button class="c" data-c="fn">1. Copiar el código</button></li>
+<li><a class="btn" href="https://supabase.com/dashboard/project/gvtfeklgfnbabjgapvov/functions/agenda-avisos/code" target="_blank">2. Abrir agenda-avisos en Supabase</a></li>
+<li>Borra todo el código que hay allí y pega el nuevo.</li>
+<li>Pulsa <b>Deploy</b> (o <b>Save and deploy</b>).</li>
+</ol>
+<p>Listo. No hay que tocar nada más.</p></section>
+<textarea id="fn" readonly style="position:absolute;left:-9999px;width:1px;height:1px" aria-hidden="true">// Agenda M · función "agenda-avisos": guarda los dispositivos que quieren avisos y, cada 5 minutos
 // (llamada desde pg_cron), manda los recordatorios de tus planes, periodos, tomas del pastillero y el resumen de la mañana.
 // Usa las mismas claves de avisos que Ekipo ML (tabla push_keys) y su propia tabla de dispositivos (agenda_subs).
 import webpush from 'npm:web-push@3.6.7';
@@ -263,32 +248,6 @@ Deno.serve(async (req) =&gt; {
   }
   return json({ ok: false });
 });
-</textarea><textarea id="sql">-- Agenda M · avisos. Pegar en Supabase → SQL Editor → Run (una sola vez).
--- Usa las mismas claves de avisos que Ekipo ML; si no existen, se crean solas.
-create table if not exists public.push_keys (id int primary key, pub text not null, priv text not null);
-alter table public.push_keys add column if not exists cron text;
-alter table public.push_keys enable row level security;
-update public.push_keys set cron = gen_random_uuid()::text where cron is null;
-create table if not exists public.push_sent (k text primary key, at timestamptz default now());
-alter table public.push_sent enable row level security;
-create table if not exists public.agenda_subs (
-  endpoint text primary key,
-  user_id uuid not null references auth.users on delete cascade,
-  sub jsonb not null,
-  cfg jsonb not null default &#x27;{}&#x27;::jsonb,
-  created_at timestamptz default now()
-);
-alter table public.agenda_subs enable row level security;
--- Sin políticas: solo la función &quot;agenda-avisos&quot; las lee y escribe.
-create extension if not exists pg_cron;
-create extension if not exists pg_net;
-select cron.schedule(&#x27;agenda-avisos&#x27;, &#x27;*/5 * * * *&#x27;, $$
-  select net.http_post(
-    url := &#x27;https://gvtfeklgfnbabjgapvov.supabase.co/functions/v1/agenda-avisos&#x27;,
-    headers := jsonb_build_object(&#x27;Content-Type&#x27;, &#x27;application/json&#x27;, &#x27;x-cron&#x27;, (select cron from public.push_keys where id = 1)),
-    body := &#x27;{&quot;action&quot;:&quot;cron&quot;}&#x27;::jsonb
-  )
-$$);
 </textarea>
 <script>document.addEventListener('click',async e=>{const b=e.target.closest('[data-c]');if(!b)return;const t=document.getElementById(b.dataset.c);const old=b.textContent;
 try{await navigator.clipboard.writeText(t.value)}catch(x){t.select();document.execCommand('copy')}b.textContent='✓ Copiado';setTimeout(()=>b.textContent=old,2500)});</script>
