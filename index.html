@@ -78,6 +78,14 @@ nav .in{display:flex;justify-content:space-around;max-width:700px;margin:0 auto}
 .sgdc .dt{position:absolute;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;border:1.5px solid var(--card)}.sgdc .mx{position:absolute;bottom:1px;transform:translateX(-50%);color:#e53935;font-size:11px;font-weight:900}
 .sgdf{font-size:12px;color:var(--soft);font-weight:700}.sgtip{background:#fff3e0;color:#4a3428;border-radius:12px;padding:10px 12px;font-size:14px;margin:0}
 
+body.nt #tabs,body.nv #views,body.nn #navb{display:none!important}
+body.nt #navb{padding-bottom:calc(6px + env(safe-area-inset-bottom))}
+body.ntl #tabs span{display:none}body.ntl #tabs button{min-height:48px;align-content:center}
+body.nnl .nb{font-size:0;gap:0}
+#tabs button[style*="--lc"] svg{color:var(--lc)}
+.bed{display:grid;gap:6px}.bit{display:flex;align-items:center;gap:6px;background:var(--bg);border-radius:12px;padding:4px 6px 4px 12px;font-weight:800}.bit span{flex:1}
+.bit button{width:40px;min-height:38px;border-radius:10px;background:var(--sub);font-weight:900}.bit button:disabled{opacity:.3}
+.badd{display:flex;flex-wrap:wrap;gap:6px}.badd button{background:var(--sub);border-radius:18px;min-height:36px;padding:0 12px;font-weight:800;font-size:14px}
 #tabs{display:flex;background:var(--card);border-top:1px solid var(--hl);padding:4px 4px calc(4px + env(safe-area-inset-bottom));justify-content:space-around}
 #tabs button{flex:1;max-width:140px;display:grid;justify-items:center;gap:0;font-size:10.5px;font-weight:800;color:var(--soft);min-height:44px;padding:2px 0}
 #tabs button[aria-pressed=true]{color:var(--ink)}#tabs button[aria-pressed=true] svg{stroke-width:2.6}
@@ -653,7 +661,7 @@ function render(keep){const tr=U.tab==='r'||U.tab==='n',pg=$('pg');document.body
  pg.hidden=true;
  const m=mode(),sc=$('scr'),st=sc.scrollTop;
  inRender=true;try{if(typeof drawHoy==='function')drawHoy()}finally{inRender=false}$('ttl').textContent=title();
- $('views').innerHTML=VIEWS.map(([k,t])=>`<button data-n="${k}" aria-pressed="${k===U.n}">${t}</button>`).join('');
+ $('views').innerHTML=VIEWS.filter(v=>bars().views.includes(v[0])).sort((x,y)=>bars().views.indexOf(x[0])-bars().views.indexOf(y[0])).map(([k,t])=>`<button data-n="${k}" aria-pressed="${k===U.n}">${t}</button>`).join('');
  sc.innerHTML=R[U.n][m]();sc.style.overflow=ROLL()?'hidden':'auto';if(ROLL())fillRoll();sc.scrollTop=keep?st:0;
  $('nav').innerHTML=OPTS[U.n].map(([k,t])=>`<button class="nb" data-m="${k}" aria-pressed="${k===m}"><span class="icb">${I[k]}</span>${t}</button>`).join('');
  const nt=$('nt');if(nt)nt.addEventListener('input',()=>{const v=nt.value;if(v.trim())D.notes[U.sel]=v;else delete D.notes[U.sel];save()});
@@ -809,8 +817,21 @@ function toggleTask(ref){const [k,id]=ref.split('|'),e=evRaw(k).find(x=>x.id===i
 
 /* ---------- pestañas: Calendario · Recordatorios · Notas · Pastillero ---------- */
 const TABI={c:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',r:'<circle cx="12" cy="12" r="8"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',n:'<path d="M5 3h10l4 4v14H5z"/><path d="M9 11h6M9 15h6"/>',p:'<rect x="3" y="9" width="18" height="6" rx="3"/><path d="M12 9v6"/>'};
-function drawTabs(){$('tabs').innerHTML=[['c','Calendario'],['r','Recordatorios'],['n','Notas'],['p','Pastillero']].map(([k,t])=>`<button data-tab="${k}" aria-pressed="${U.tab===k}">${SV(TABI[k]).replace('width="18" height="18"','width="23" height="23"')}<span>${t}</span></button>`).join('')}
-function setTab(t){if(t==='p'){plOpen();return}if(U.tab===t&&t==='r'){RS.v='home'}if(U.tab===t&&t==='n'){NS.v='list'}U.tab=t;saveUI();closeSheets();render()}
+Object.assign(TABI,{h:'<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>',s:'<path d="M4 20V11M10 20V5M16 20v-7M21 20H3"/>',a:'<path d="M12 5v14M5 12h14"/>',dd:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/><circle cx="12" cy="15" r="2" fill="currentColor"/>',cf:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>',l:'<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/>'});
+const TABN={c:'Calendario',r:'Recordatorios',h:'Hoy',n:'Notas',p:'Pastillero',s:'Seguimiento',a:'Añadir',dd:'Día de hoy',cf:'Ajustes'};
+const DEFBARS={tabs:['c','r','n','p'],views:['12','6','4','2','1','w','d'],st:true,sv:true,sn:true,tl:true,nl:true};
+function bars(){PF.bars??={};for(const k in DEFBARS)PF.bars[k]??=JSON.parse(JSON.stringify(DEFBARS[k]));return PF.bars}
+function tabCat(){return [...Object.keys(TABN).map(k=>[k,TABN[k]]),...rlists().map(l=>['l:'+l.id,'Lista · '+l.n])]}
+const tabName=k=>k.startsWith('l:')?(rlists().find(l=>'l:'+l.id===k)||{n:'Lista'}).n:TABN[k]||k;
+function tabAct(){const T=bars().tabs;if(U.tab==='r'){if(RS.v==='hoy'&&T.includes('h'))return 'h';if(T.includes(RS.v))return RS.v;return 'r'}if(U.tab==='c'&&T.includes('dd')&&U.n==='d'&&U.sel===todayK())return 'dd';return U.tab}
+function drawTabs(){const B=bars(),a=tabAct(),cl=document.body.classList;cl.toggle('nt',!B.st);cl.toggle('nv',!B.sv);cl.toggle('nn',!B.sn);cl.toggle('ntl',!B.tl);cl.toggle('nnl',!B.nl);
+ $('tabs').innerHTML=B.tabs.filter(k=>!k.startsWith('l:')||rlists().some(l=>'l:'+l.id===k)).map(k=>{const isL=k.startsWith('l:'),c=isL?(rlists().find(l=>'l:'+l.id===k)||{}).c:'';return `<button data-tab="${k}" aria-pressed="${a===k}" aria-label="${esc(tabName(k))}"${c?` style="--lc:${c}"`:''}>${SV(TABI[isL?'l':k]).replace('width="18" height="18"','width="23" height="23"')}<span>${esc(tabName(k))}</span></button>`}).join('')}
+function setTab(t){
+ if(t==='s'){plOpen();plSeg();return}if(t==='a'){$('add').onclick();return}if(t==='cf'){openCfg();return}
+ if(t==='h'){U.tab='r';RS.v='hoy';saveUI();closeSheets();return render()}
+ if(t.startsWith('l:')){U.tab='r';RS.v=t;RS.le=false;saveUI();closeSheets();return render()}
+ if(t==='dd'){U.tab='c';U.n='d';U.sel=todayK();const n=new Date();U.a=n.getFullYear()*12+n.getMonth();saveUI();closeSheets();return render()}
+ if(t==='p'){plOpen();return}if(U.tab===t&&t==='r'){RS.v='home'}if(U.tab===t&&t==='n'){NS.v='list'}U.tab=t;saveUI();closeSheets();render()}
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)setTab(b.dataset.tab)});
 
 /* ---------- datos de recordatorios y notas + paso desde el formato anterior ---------- */
@@ -1143,12 +1164,12 @@ setTimeout(()=>{const q=new URLSearchParams(location.search).get('open');if(q){o
 
 /* ---------- configuración (mismo menú que Ekipo ML) ---------- */
 let CP='';
-const CT={vista:['📅','Vista'],apar:['🎨','Tema y fondo'],tipos:['🏷️','Tipos y colores'],most:['👁️','Mostrar'],avis:['🔔','Avisos'],pill:['💊','Pastillero'],seg:['🔒','Seguridad'],dat:['💾','Datos']};
+const CT={vista:['📅','Vista'],apar:['🎨','Tema y fondo'],tipos:['🏷️','Tipos y colores'],most:['👁️','Mostrar'],bars:['🧭','Barras'],avis:['🔔','Avisos'],pill:['💊','Pastillero'],seg:['🔒','Seguridad'],dat:['💾','Datos']};
 const VNAME={last:'La última','12':'Año','6':'6 meses','4':'4 meses','2':'2 meses','1':'Mes',w:'Semana',d:'Día'};
 function openCfg(){CP='';drawCfg();openSheet('cfg')}
 const tg=(id,t,sm,on)=>`<label class="tgl2"><span>${t}${sm?`<small>${sm}</small>`:''}</span><input type="checkbox" id="${id}" ${on?'checked':''}></label>`;
 const sg=(pk,opts)=>`<div class="seg" data-pk="${pk}">${opts.map(([v,t])=>`<button data-pv="${v}" aria-pressed="${String(PF[pk])===v}">${t}</button>`).join('')}</div>`;
-function cvOf(k){const em=SESS&&SESS.user?SESS.user.email:'';return {vista:VNAME[PF.view]||'',apar:PF.auto?'Según la época':PF.th!=='ninguno'?TH[PF.th].n:(BGS.find(x=>x[1]===PF.bg)||[0,0,PF.bg==='foto'?'Foto propia':''])[2],tipos:Object.keys(D.cats).length+' tipos',most:[PF.fest&&'Festivos',PF.wn&&'Nº semana',PF.momc&&'Mamá'].filter(Boolean).join(', '),avis:PF.push?'Activados':'Desactivados',pill:meds().length?meds().length+' medicamento'+(meds().length>1?'s':''):'Vacío',seg:localStorage.getItem('agenda-m-pin')?'Con código':'',dat:em}[k]||''}
+function cvOf(k){if(k==='bars'){const B=bars();return B.st?B.tabs.length+' pestañas':'Sin pestañas'}const em=SESS&&SESS.user?SESS.user.email:'';return {vista:VNAME[PF.view]||'',apar:PF.auto?'Según la época':PF.th!=='ninguno'?TH[PF.th].n:(BGS.find(x=>x[1]===PF.bg)||[0,0,PF.bg==='foto'?'Foto propia':''])[2],tipos:Object.keys(D.cats).length+' tipos',most:[PF.fest&&'Festivos',PF.wn&&'Nº semana',PF.momc&&'Mamá'].filter(Boolean).join(', '),avis:PF.push?'Activados':'Desactivados',pill:meds().length?meds().length+' medicamento'+(meds().length>1?'s':''):'Vacío',seg:localStorage.getItem('agenda-m-pin')?'Con código':'',dat:em}[k]||''}
 function drawCfg(){const top=`<div class="ctop">${CP?'<button id="cback">‹ Atrás</button>':'<span></span>'}<h3>${CP?CT[CP][1]:'Configuración'}</h3><button id="cok">Cerrar</button></div>`;let h='';
  if(!CP)h=`<p class="empty">Casi todo se guarda solo en este dispositivo. Tus planes, periodos y pastillero se guardan en tu cuenta.</p><div class="cmenu">${Object.entries(CT).map(([k,[ic,t]])=>`<button class="crow" data-go="${k}"><span class="ci">${ic}</span><span class="ct">${t}</span><span class="cv">${esc(cvOf(k))}</span><span class="ca">›</span></button>`).join('')}</div>`;
  else if(CP==='vista')h=`<div class="sl">Vista al abrir</div>${sg('view',Object.entries(VNAME))}<div class="sl">Al abrir, empezar en</div>${sg('start',[['hoy','El mes actual'],['last','Donde lo dejé']])}`;
@@ -1161,6 +1182,12 @@ function drawCfg(){const top=`<div class="ctop">${CP?'<button id="cback">‹ Atr
   <div class="sl">Estilo de los meses</div>${sg('style',[['papel','Papel con cinta'],['plano','Plano'],['lineas','Solo líneas']])}
   <div class="sl">Tamaño de letra</div>${sg('size',[['s','Pequeña'],['m','Normal'],['l','Grande']])}`}
  else if(CP==='tipos')h=`<p class="empty">El tipo es para qué es cada cosa. Cada plan o periodo puede llevar además su propio color.</p>`+Object.entries(D.cats).map(([k,c])=>`<div class="cat"><input type="color" value="${c.c}" data-cc="${k}" aria-label="Color de ${esc(c.n)}"><input type="text" value="${esc(c.n)}" data-cn="${k}" aria-label="Nombre" class="cin"></div>`).join('');
+ else if(CP==='bars'){const B=bars(),ed=(key,cat,max,min)=>{const ch=B[key],nm=k=>(cat.find(c=>c[0]===k)||[0,k])[1];return `<div class="bed">${ch.map((k,i)=>`<div class="bit"><span>${esc(nm(k))}</span><button data-bk="${key}" data-bmv="${esc(k)}" data-d="-1" aria-label="Subir" ${i?'':'disabled'}>▲</button><button data-bk="${key}" data-bmv="${esc(k)}" data-d="1" aria-label="Bajar" ${i<ch.length-1?'':'disabled'}>▼</button><button data-bk="${key}" data-bx="${esc(k)}" aria-label="Quitar" ${ch.length>min?'':'disabled'}>✕</button></div>`).join('')}</div>${ch.length<max?`<div class="badd">${cat.filter(c=>!ch.includes(c[0])).map(([k,n])=>`<button data-bk="${key}" data-badd="${esc(k)}">+ ${esc(n)}</button>`).join('')}</div>`:`<p class="empty">Máximo ${max}. Quita uno para poner otro.</p>`}`};
+  h=`<div class="sl">Barra de abajo (pestañas)</div>${tg('bst','Mostrar la barra de pestañas','',B.st)}${tg('btl','Con el nombre debajo','Si lo quitas, solo se ven los iconos',B.tl)}${ed('tabs',tabCat(),6,1)}
+  <div class="sl">Barra de vistas (Año, 6 m, Mes…)</div>${tg('bsv','Mostrar la barra de vistas','',B.sv)}${ed('views',VIEWS,7,1)}
+  <div class="sl">Barra de modos (Con lista, Calendario, Lista…)</div>${tg('bsn','Mostrar la barra de modos','Cambia según la vista',B.sn)}${tg('bnl','Con el nombre debajo','',B.nl)}
+  <div class="sl">Otras</div>${tg('choyb','Franja de tomas de hoy','Encima de la barra de abajo, si tienes medicación',PF.hoyb!==false)}
+  <button class="plwide" id="breset">Dejar las barras como venían</button>`}
  else if(CP==='most')h=tg('cfest','Festivos de la Comunidad Valenciana','Punto rojo en el día. Los locales de cada pueblo no salen.',PF.fest)+tg('cwn','Números de semana','A la izquierda de cada semana',PF.wn)+tg('cmomc','Citas de mamá','Las que se apuntan en Ekipo ML, solo para verlas',PF.momc)+tg('choyb','Franja de tomas de hoy','Encima de la barra de abajo, si tienes medicación',PF.hoyb!==false);
  else if(CP==='avis'){const A=avCfg(),M=A.med,ios=isIOS&&!standalone;
   h=(PF.avErr&&!PF.push?`<p class="avErr">${esc(PF.avErr)}</p>`:'')+tg('cpush','Avisos en este dispositivo',ios?'En iPhone, primero añade la app a la pantalla de inicio y ábrela desde el icono':'Te llegan aunque la app esté cerrada',!!PF.push)+(PF.push?'<button id="ptest" class="bigb">Mandar un aviso de prueba</button>':'')+
@@ -1183,7 +1210,8 @@ function drawCfg(){const top=`<div class="ctop">${CP?'<button id="cback">‹ Atr
  $('cfgin').innerHTML=top+h}
 let PINSET=false;
 $('cfgin').addEventListener('input',e=>{const x=e.target;if(x.dataset.cc){D.cats[x.dataset.cc].c=x.value;save();render(true)}if(x.dataset.cn){D.cats[x.dataset.cn].n=x.value.trim()||DEFCATS[x.dataset.cn]?.n||'Tipo';save();render(true)}});
-$('cfgin').addEventListener('change',async e=>{const x=e.target,m={cauto:'auto',cfest:'fest',cwn:'wn',cmomc:'momc',choyb:'hoyb'};
+$('cfgin').addEventListener('change',async e=>{const x=e.target,m={cauto:'auto',cfest:'fest',cwn:'wn',cmomc:'momc',choyb:'hoyb'},bm={bst:'st',btl:'tl',bsv:'sv',bsn:'sn',bnl:'nl'};
+ if(bm[x.id]){bars()[bm[x.id]]=x.checked;savePF();render(true);drawCfg();return}
  if(m[x.id]){PF[m[x.id]]=x.checked;savePF();render(true);drawCfg();if(x.id==='cmomc')resub();return}
  if(x.id==='cpush'){x.disabled=true;const ok=x.checked?await pushOn():(await pushOff(),false);x.disabled=false;drawCfg();return}
  if(x.id==='avper'){avCfg().per=x.value;resub();return}if(x.id==='avam'){avCfg().am=x.value;resub();return}
@@ -1195,6 +1223,9 @@ $('cfgin').addEventListener('change',async e=>{const x=e.target,m={cauto:'auto',
 $('cfgin').addEventListener('click',async e=>{const t=e.target.closest('button');if(!t)return;
  if(t.id==='cok')return closeSheets();if(t.id==='cback'){CP='';PINSET=false;return drawCfg()}
  if(t.dataset.go){CP=t.dataset.go;$('cfg').scrollTop=0;return drawCfg()}
+ if(t.dataset.bk){const B=bars(),L=B[t.dataset.bk];if(t.dataset.bmv){const i=L.indexOf(t.dataset.bmv),j=i+(+t.dataset.d);if(i>=0&&j>=0&&j<L.length)[L[i],L[j]]=[L[j],L[i]]}else if(t.dataset.bx)B[t.dataset.bk]=L.filter(k=>k!==t.dataset.bx);else if(t.dataset.badd)L.push(t.dataset.badd);
+  if(t.dataset.bk==='views'&&!B.views.includes(U.n)){U.n=B.views[0];saveUI()}savePF();render(true);return drawCfg()}
+ if(t.id==='breset'){PF.bars=JSON.parse(JSON.stringify(DEFBARS));savePF();render(true);return drawCfg()}
  if(t.dataset.pv!==undefined){const pk=t.closest('[data-pk]').dataset.pk;PF[pk]=t.dataset.pv;savePF();if(pk==='view'&&PF.view!=='last'){U.n=PF.view;saveUI()}render(true);return drawCfg()}
  if(t.dataset.th){PF.th=t.dataset.th;PF.auto=false;savePF();applyTheme();return drawCfg()}
  if(t.dataset.bg){PF.bg=t.dataset.bg;PF.th='ninguno';PF.auto=false;savePF();applyTheme();return drawCfg()}
