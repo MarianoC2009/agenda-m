@@ -42,6 +42,22 @@ function ownerOf(data: any, day: string): string {
 }
 const falta = (min: number) => min >= 1440 ? `en ${Math.round(min / 1440)} día(s)` : min >= 60 ? `en ${Math.round(min / 60)} h` : `en ${Math.max(1, min)} min`;
 
+// Lo que hay un día: lo apuntado ese día + lo que se repite + tareas sin hacer de días anteriores (solo hoy).
+function repOn(k0: string, k: string, r: string) {
+  if (k <= k0) return false;
+  const a = new Date(k0 + 'T12:00:00Z'), b = new Date(k + 'T12:00:00Z');
+  return r === 'd' || (r === 'w' && a.getUTCDay() === b.getUTCDay()) || (r === 'm' && a.getUTCDate() === b.getUTCDate()) || (r === 'y' && k0.slice(5) === k.slice(5));
+}
+function occ(D: any, k: string, today?: string): any[] {
+  const ev = D.ev || {};
+  const L: any[] = (ev[k] || []).map((e: any) => ({ ...e, _k: k }));
+  for (const [k0, list] of Object.entries<any[]>(ev)) for (const e of list || []) {
+    if (e.rep && repOn(k0, k, e.rep)) L.push({ ...e, _k: k0 });
+    if (today && k === today && k0 < k && e.ty === 'tarea' && !e.done) L.push({ ...e, _k: k0 });
+  }
+  return L.sort((a, b) => (a.t || '').localeCompare(b.t || ''));
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
   const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
@@ -77,17 +93,33 @@ Deno.serve(async (req) => {
         cache[s.user_id] = row?.data || {};
       }
       const D = cache[s.user_id];
-      // 1) Planes: avisos con antelación (minutos). Sin hora cuentan como a las 9:00.
+      // 1) Planes y eventos con antelación; recordatorios a su hora; cumpleaños el día antes y el mismo día.
+      //    Incluye lo que se repite (cada día, semana, mes o año). Los bloqueos y las tareas no avisan aquí.
       const leads: number[] = (Array.isArray(cfg.leads) ? cfg.leads : [60]).map(Number).filter((n: number) => n > 0);
-      if (leads.length) for (const [day, list] of Object.entries<any[]>(D.ev || {})) {
-        if (day < today || day > addDay(today, 8)) continue;
-        for (const ev of list || []) {
+      for (let i = 0; i <= 8; i++) {
+        const day = addDay(today, i);
+        const [, m, d] = day.split('-');
+        for (const ev of occ(D, day)) {
+          const ty = ev.ty || 'plan';
+          if (ty === 'blk' || ty === 'tarea') continue;
+          if (ty === 'cump') {
+            const who = (ev.sub === 'a' ? 'Aniversario: ' : 'Cumpleaños de ') + ev.x;
+            const y = Number(day.slice(0, 4)) - Number(ev._k.slice(0, 4)), age = !ev.ny && y > 0 ? ` (${y})` : '';
+            for (const [lead, when] of [[1, 'Mañana'], [0, 'Hoy']] as [number, string][]) {
+              const at = madrid(addDay(day, -lead), lead ? (cfg.per || '20:00') : (cfg.am || '09:00')).getTime();
+              if (now >= at && now - at < 3 * 3600000) await send(s, `cu|${day}|${ev.id}|${lead}`, { title: '🎂 ' + when + ': ' + who + age, body: `${Number(d)} ${MES[Number(m) - 1]}`, k: 'day:' + day });
+            }
+            continue;
+          }
           const at = madrid(day, ev.t || '09:00').getTime();
-          if (at < now) continue;
-          const due = leads.filter((m) => now >= at - m * 60000).sort((a, b) => a - b)[0];
+          if (ty === 'rec') {
+            if (now >= at && now - at < 3 * 3600000) await send(s, `rc|${day}|${ev.id}`, { title: '⏰ ' + ev.x, body: `${Number(d)} ${MES[Number(m) - 1]}${ev.t ? ' · ' + ev.t : ''}`, k: 'day:' + day });
+            continue;
+          }
+          if (!leads.length || at < now) continue;
+          const due = leads.filter((mm) => now >= at - mm * 60000).sort((a, b) => a - b)[0];
           if (!due) continue;
-          const [, m, d] = day.split('-');
-          const body = `${ev.x} · ${falta(Math.round((at - now) / 60000))}\n${Number(d)} ${MES[Number(m) - 1]}${ev.t ? ' a las ' + ev.t + (ev.e ? '–' + ev.e : '') : ''}`;
+          const body = `${ev.x} · ${falta(Math.round((at - now) / 60000))}\n${Number(d)} ${MES[Number(m) - 1]}${ev.t ? ' a las ' + ev.t + (ev.e ? '–' + ev.e : '') : ''}${ev.l ? '\n📍 ' + ev.l : ''}`;
           await send(s, `ev|${day}|${ev.id || ev.x}|${due}`, { title: '📅 ' + ev.x, body, k: 'day:' + day });
         }
       }
@@ -105,12 +137,12 @@ Deno.serve(async (req) => {
       if (cfg.am) {
         const at = madrid(today, cfg.am).getTime();
         if (now >= at && now - at < 3 * 3600000) {
-          const evs = (D.ev || {})[today] || [];
+          const evs = occ(D, today, today).filter((e: any) => !(e.ty === 'tarea' && e.done));
           const pers = (D.per || []).filter((p: any) => today >= p.a && today <= p.b);
           const o = ownerOf(mom, today);
           const lines = [
-            ...pers.map((p: any) => '• ' + (p.t || 'Periodo')),
-            ...evs.map((e: any) => '• ' + (e.t ? e.t + ' ' : '') + e.x),
+            ...pers.map((p: any) => '• ' + (p.st === 'block' ? '🔒 ' : '') + (p.t || 'Periodo')),
+            ...evs.map((e: any) => '• ' + (e.t ? e.t + ' ' : '') + (e.ty === 'tarea' ? '☐ ' : e.ty === 'cump' ? '🎂 ' : e.ty === 'blk' ? '🔒 ' : '') + e.x),
             ...(cfg.momc !== false ? ((mom.events || {})[today] || []).map((e: any) => '• ' + (e.t ? e.t + ' ' : '') + 'Mamá: ' + e.x) : []),
           ];
           const who = o === 'M' ? 'Esta semana mamá está contigo.' : o ? `Mamá está con ${o === 'A' ? 'Agustín' : o === 'N' ? 'Natalia' : o}.` : '';

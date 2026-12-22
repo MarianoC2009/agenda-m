@@ -25,123 +25,155 @@ select cron.schedule(&#x27;agenda-avisos&#x27;, &#x27;*/5 * * * *&#x27;, $$
     body := &#x27;{&quot;action&quot;:&quot;cron&quot;}&#x27;::jsonb
   )
 $$);
-</textarea><textarea id="fn">// Agenda M · función &quot;agenda-avisos&quot;: guarda los dispositivos que quieren avisos y, cada 5 minutos
+</textarea><textarea id="fn">// Agenda M · función "agenda-avisos": guarda los dispositivos que quieren avisos y, cada 5 minutos
 // (llamada desde pg_cron), manda los recordatorios de tus planes, periodos, tomas del pastillero y el resumen de la mañana.
 // Usa las mismas claves de avisos que Ekipo ML (tabla push_keys) y su propia tabla de dispositivos (agenda_subs).
-import webpush from &#x27;npm:web-push@3.6.7&#x27;;
-import { createClient } from &#x27;npm:@supabase/supabase-js@2&#x27;;
+import webpush from 'npm:web-push@3.6.7';
+import { createClient } from 'npm:@supabase/supabase-js@2';
 
 const cors = {
-  &#x27;Access-Control-Allow-Origin&#x27;: &#x27;*&#x27;,
-  &#x27;Access-Control-Allow-Headers&#x27;: &#x27;authorization, x-client-info, apikey, content-type, x-cron&#x27;,
-  &#x27;Access-Control-Allow-Methods&#x27;: &#x27;POST, OPTIONS&#x27;,
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-cron',
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
 };
 const json = (o: unknown, status = 200) =&gt;
-  new Response(JSON.stringify(o), { status, headers: { ...cors, &#x27;Content-Type&#x27;: &#x27;application/json&#x27; } });
-const pad = (n: number) =&gt; String(n).padStart(2, &#x27;0&#x27;);
-const TOMA: Record&lt;string, string&gt; = { m: &#x27;mañana&#x27;, t: &#x27;tarde&#x27;, n: &#x27;noche&#x27; };
-const MES = [&#x27;ene&#x27;, &#x27;feb&#x27;, &#x27;mar&#x27;, &#x27;abr&#x27;, &#x27;may&#x27;, &#x27;jun&#x27;, &#x27;jul&#x27;, &#x27;ago&#x27;, &#x27;sep&#x27;, &#x27;oct&#x27;, &#x27;nov&#x27;, &#x27;dic&#x27;];
+  new Response(JSON.stringify(o), { status, headers: { ...cors, 'Content-Type': 'application/json' } });
+const pad = (n: number) =&gt; String(n).padStart(2, '0');
+const TOMA: Record&lt;string, string&gt; = { m: 'mañana', t: 'tarde', n: 'noche' };
+const MES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 
 // Hora de Madrid → instante real (UTC)
 function madrid(day: string, time: string): Date {
-  const [y, m, d] = day.split(&#x27;-&#x27;).map(Number);
-  const [hh, mm] = (time || &#x27;09:00&#x27;).split(&#x27;:&#x27;).map(Number);
+  const [y, m, d] = day.split('-').map(Number);
+  const [hh, mm] = (time || '09:00').split(':').map(Number);
   const guess = new Date(Date.UTC(y, m - 1, d, hh, mm));
-  const off = new Intl.DateTimeFormat(&#x27;en-US&#x27;, { timeZone: &#x27;Europe/Madrid&#x27;, timeZoneName: &#x27;shortOffset&#x27; })
-    .formatToParts(guess).find((p) =&gt; p.type === &#x27;timeZoneName&#x27;)?.value || &#x27;GMT+1&#x27;;
+  const off = new Intl.DateTimeFormat('en-US', { timeZone: 'Europe/Madrid', timeZoneName: 'shortOffset' })
+    .formatToParts(guess).find((p) =&gt; p.type === 'timeZoneName')?.value || 'GMT+1';
   const h = Number((off.match(/GMT([+-]\d+)/) || [])[1] || 1);
   return new Date(guess.getTime() - h * 3600000);
 }
 const addDay = (day: string, n: number) =&gt; {
-  const [y, m, d] = day.split(&#x27;-&#x27;).map(Number);
+  const [y, m, d] = day.split('-').map(Number);
   const t = new Date(Date.UTC(y, m - 1, d + n));
   return `${t.getUTCFullYear()}-${pad(t.getUTCMonth() + 1)}-${pad(t.getUTCDate())}`;
 };
 // Quién tiene a mamá ese día (igual que en Ekipo ML)
 function ownerOf(data: any, day: string): string {
   const days = data.days || {}, free = data.free || {}, weeks = data.weeks || {};
-  if (day in days) return days[day] || &#x27;&#x27;;
-  if (free[day.slice(0, 7)]) return &#x27;&#x27;;
-  const [y, m, d] = day.split(&#x27;-&#x27;).map(Number);
+  if (day in days) return days[day] || '';
+  if (free[day.slice(0, 7)]) return '';
+  const [y, m, d] = day.split('-').map(Number);
   const dt = new Date(Date.UTC(y, m - 1, d));
   dt.setUTCDate(dt.getUTCDate() - ((dt.getUTCDay() + 6) % 7));
-  return weeks[`${dt.getUTCFullYear()}-${pad(dt.getUTCMonth() + 1)}-${pad(dt.getUTCDate())}`] || &#x27;&#x27;;
+  return weeks[`${dt.getUTCFullYear()}-${pad(dt.getUTCMonth() + 1)}-${pad(dt.getUTCDate())}`] || '';
 }
 const falta = (min: number) =&gt; min &gt;= 1440 ? `en ${Math.round(min / 1440)} día(s)` : min &gt;= 60 ? `en ${Math.round(min / 60)} h` : `en ${Math.max(1, min)} min`;
 
+// Lo que hay un día: lo apuntado ese día + lo que se repite + tareas sin hacer de días anteriores (solo hoy).
+function repOn(k0: string, k: string, r: string) {
+  if (k &lt;= k0) return false;
+  const a = new Date(k0 + 'T12:00:00Z'), b = new Date(k + 'T12:00:00Z');
+  return r === 'd' || (r === 'w' &amp;&amp; a.getUTCDay() === b.getUTCDay()) || (r === 'm' &amp;&amp; a.getUTCDate() === b.getUTCDate()) || (r === 'y' &amp;&amp; k0.slice(5) === k.slice(5));
+}
+function occ(D: any, k: string, today?: string): any[] {
+  const ev = D.ev || {};
+  const L: any[] = (ev[k] || []).map((e: any) =&gt; ({ ...e, _k: k }));
+  for (const [k0, list] of Object.entries&lt;any[]&gt;(ev)) for (const e of list || []) {
+    if (e.rep &amp;&amp; repOn(k0, k, e.rep)) L.push({ ...e, _k: k0 });
+    if (today &amp;&amp; k === today &amp;&amp; k0 &lt; k &amp;&amp; e.ty === 'tarea' &amp;&amp; !e.done) L.push({ ...e, _k: k0 });
+  }
+  return L.sort((a, b) =&gt; (a.t || '').localeCompare(b.t || ''));
+}
+
 Deno.serve(async (req) =&gt; {
-  if (req.method === &#x27;OPTIONS&#x27;) return new Response(&#x27;ok&#x27;, { headers: cors });
-  const db = createClient(Deno.env.get(&#x27;SUPABASE_URL&#x27;)!, Deno.env.get(&#x27;SUPABASE_SERVICE_ROLE_KEY&#x27;)!);
-  let { data: k } = await db.from(&#x27;push_keys&#x27;).select(&#x27;pub,priv,cron&#x27;).eq(&#x27;id&#x27;, 1).maybeSingle();
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
+  const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
+  let { data: k } = await db.from('push_keys').select('pub,priv,cron').eq('id', 1).maybeSingle();
   const b = await req.json().catch(() =&gt; ({}));
 
-  if (b.action === &#x27;cron&#x27;) {
-    if (!k || !k.cron || req.headers.get(&#x27;x-cron&#x27;) !== k.cron) return json({ error: &#x27;no autorizado&#x27; }, 401);
-    webpush.setVapidDetails(&#x27;mailto:avisos@agendam.app&#x27;, k.pub, k.priv);
+  if (b.action === 'cron') {
+    if (!k || !k.cron || req.headers.get('x-cron') !== k.cron) return json({ error: 'no autorizado' }, 401);
+    webpush.setVapidDetails('mailto:avisos@agendam.app', k.pub, k.priv);
     const now = Date.now();
-    const today = new Intl.DateTimeFormat(&#x27;en-CA&#x27;, { timeZone: &#x27;Europe/Madrid&#x27; }).format(new Date(now));
+    const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(new Date(now));
     const dayNum = Number(today.slice(8));
-    const wd = (new Date(today + &#x27;T12:00:00Z&#x27;).getUTCDay() + 6) % 7;
-    const { data: subs } = await db.from(&#x27;agenda_subs&#x27;).select(&#x27;endpoint,user_id,sub,cfg&#x27;);
+    const wd = (new Date(today + 'T12:00:00Z').getUTCDay() + 6) % 7;
+    const { data: subs } = await db.from('agenda_subs').select('endpoint,user_id,sub,cfg');
     if (!subs || !subs.length) return json({ ok: true, sent: 0 });
-    const { data: st } = await db.from(&#x27;estado&#x27;).select(&#x27;data&#x27;).eq(&#x27;id&#x27;, 1).maybeSingle();
+    const { data: st } = await db.from('estado').select('data').eq('id', 1).maybeSingle();
     const mom = st?.data || {};
     const cache: Record&lt;string, any&gt; = {};
     let sent = 0;
     const send = async (s: any, key: string, payload: Record&lt;string, unknown&gt;) =&gt; {
-      const { error } = await db.from(&#x27;push_sent&#x27;).insert({ k: (&#x27;am|&#x27; + s.endpoint + &#x27;|&#x27; + key).slice(0, 900) });
+      const { error } = await db.from('push_sent').insert({ k: ('am|' + s.endpoint + '|' + key).slice(0, 900) });
       if (error) return; // ya avisado
       await webpush.sendNotification(s.sub, JSON.stringify({ ...payload, badge: dayNum }))
         .then(() =&gt; sent++)
         .catch(async (e: { statusCode?: number }) =&gt; {
-          if (e.statusCode === 404 || e.statusCode === 410) await db.from(&#x27;agenda_subs&#x27;).delete().eq(&#x27;endpoint&#x27;, s.endpoint);
+          if (e.statusCode === 404 || e.statusCode === 410) await db.from('agenda_subs').delete().eq('endpoint', s.endpoint);
         });
     };
     for (const s of subs) {
       const cfg = s.cfg || {};
       if (!(s.user_id in cache)) {
-        const { data: row } = await db.from(&#x27;agenda&#x27;).select(&#x27;data&#x27;).eq(&#x27;user_id&#x27;, s.user_id).maybeSingle();
+        const { data: row } = await db.from('agenda').select('data').eq('user_id', s.user_id).maybeSingle();
         cache[s.user_id] = row?.data || {};
       }
       const D = cache[s.user_id];
-      // 1) Planes: avisos con antelación (minutos). Sin hora cuentan como a las 9:00.
+      // 1) Planes y eventos con antelación; recordatorios a su hora; cumpleaños el día antes y el mismo día.
+      //    Incluye lo que se repite (cada día, semana, mes o año). Los bloqueos y las tareas no avisan aquí.
       const leads: number[] = (Array.isArray(cfg.leads) ? cfg.leads : [60]).map(Number).filter((n: number) =&gt; n &gt; 0);
-      if (leads.length) for (const [day, list] of Object.entries&lt;any[]&gt;(D.ev || {})) {
-        if (day &lt; today || day &gt; addDay(today, 8)) continue;
-        for (const ev of list || []) {
-          const at = madrid(day, ev.t || &#x27;09:00&#x27;).getTime();
-          if (at &lt; now) continue;
-          const due = leads.filter((m) =&gt; now &gt;= at - m * 60000).sort((a, b) =&gt; a - b)[0];
+      for (let i = 0; i &lt;= 8; i++) {
+        const day = addDay(today, i);
+        const [, m, d] = day.split('-');
+        for (const ev of occ(D, day)) {
+          const ty = ev.ty || 'plan';
+          if (ty === 'blk' || ty === 'tarea') continue;
+          if (ty === 'cump') {
+            const who = (ev.sub === 'a' ? 'Aniversario: ' : 'Cumpleaños de ') + ev.x;
+            const y = Number(day.slice(0, 4)) - Number(ev._k.slice(0, 4)), age = !ev.ny &amp;&amp; y &gt; 0 ? ` (${y})` : '';
+            for (const [lead, when] of [[1, 'Mañana'], [0, 'Hoy']] as [number, string][]) {
+              const at = madrid(addDay(day, -lead), lead ? (cfg.per || '20:00') : (cfg.am || '09:00')).getTime();
+              if (now &gt;= at &amp;&amp; now - at &lt; 3 * 3600000) await send(s, `cu|${day}|${ev.id}|${lead}`, { title: '🎂 ' + when + ': ' + who + age, body: `${Number(d)} ${MES[Number(m) - 1]}`, k: 'day:' + day });
+            }
+            continue;
+          }
+          const at = madrid(day, ev.t || '09:00').getTime();
+          if (ty === 'rec') {
+            if (now &gt;= at &amp;&amp; now - at &lt; 3 * 3600000) await send(s, `rc|${day}|${ev.id}`, { title: '⏰ ' + ev.x, body: `${Number(d)} ${MES[Number(m) - 1]}${ev.t ? ' · ' + ev.t : ''}`, k: 'day:' + day });
+            continue;
+          }
+          if (!leads.length || at &lt; now) continue;
+          const due = leads.filter((mm) =&gt; now &gt;= at - mm * 60000).sort((a, b) =&gt; a - b)[0];
           if (!due) continue;
-          const [, m, d] = day.split(&#x27;-&#x27;);
-          const body = `${ev.x} · ${falta(Math.round((at - now) / 60000))}\n${Number(d)} ${MES[Number(m) - 1]}${ev.t ? &#x27; a las &#x27; + ev.t + (ev.e ? &#x27;–&#x27; + ev.e : &#x27;&#x27;) : &#x27;&#x27;}`;
-          await send(s, `ev|${day}|${ev.id || ev.x}|${due}`, { title: &#x27;📅 &#x27; + ev.x, body, k: &#x27;day:&#x27; + day });
+          const body = `${ev.x} · ${falta(Math.round((at - now) / 60000))}\n${Number(d)} ${MES[Number(m) - 1]}${ev.t ? ' a las ' + ev.t + (ev.e ? '–' + ev.e : '') : ''}${ev.l ? '\n📍 ' + ev.l : ''}`;
+          await send(s, `ev|${day}|${ev.id || ev.x}|${due}`, { title: '📅 ' + ev.x, body, k: 'day:' + day });
         }
       }
-      // 2) Periodos: el día antes a la hora elegida (cfg.per = &quot;20:00&quot;), &quot;Mañana empieza…&quot;
+      // 2) Periodos: el día antes a la hora elegida (cfg.per = "20:00"), "Mañana empieza…"
       if (cfg.per) {
         const tomorrow = addDay(today, 1);
         const at = madrid(today, cfg.per).getTime();
         if (now &gt;= at &amp;&amp; now - at &lt; 3 * 3600000) for (const p of (D.per || [])) {
           if (p.a !== tomorrow) continue;
-          const [, m, d] = p.b.split(&#x27;-&#x27;);
-          await send(s, `per|${p.id}|${p.a}`, { title: &#x27;🗓️ Mañana empieza: &#x27; + (p.t || &#x27;periodo&#x27;), body: p.a === p.b ? &#x27;Solo mañana&#x27; : `Hasta el ${Number(d)} ${MES[Number(m) - 1]}`, k: &#x27;day:&#x27; + p.a });
+          const [, m, d] = p.b.split('-');
+          await send(s, `per|${p.id}|${p.a}`, { title: '🗓️ Mañana empieza: ' + (p.t || 'periodo'), body: p.a === p.b ? 'Solo mañana' : `Hasta el ${Number(d)} ${MES[Number(m) - 1]}`, k: 'day:' + p.a });
         }
       }
-      // 3) Resumen de la mañana (cfg.am = &quot;08:00&quot;): planes de hoy, periodo y quién tiene a mamá
+      // 3) Resumen de la mañana (cfg.am = "08:00"): planes de hoy, periodo y quién tiene a mamá
       if (cfg.am) {
         const at = madrid(today, cfg.am).getTime();
         if (now &gt;= at &amp;&amp; now - at &lt; 3 * 3600000) {
-          const evs = (D.ev || {})[today] || [];
+          const evs = occ(D, today, today).filter((e: any) =&gt; !(e.ty === 'tarea' &amp;&amp; e.done));
           const pers = (D.per || []).filter((p: any) =&gt; today &gt;= p.a &amp;&amp; today &lt;= p.b);
           const o = ownerOf(mom, today);
           const lines = [
-            ...pers.map((p: any) =&gt; &#x27;• &#x27; + (p.t || &#x27;Periodo&#x27;)),
-            ...evs.map((e: any) =&gt; &#x27;• &#x27; + (e.t ? e.t + &#x27; &#x27; : &#x27;&#x27;) + e.x),
-            ...(cfg.momc !== false ? ((mom.events || {})[today] || []).map((e: any) =&gt; &#x27;• &#x27; + (e.t ? e.t + &#x27; &#x27; : &#x27;&#x27;) + &#x27;Mamá: &#x27; + e.x) : []),
+            ...pers.map((p: any) =&gt; '• ' + (p.st === 'block' ? '🔒 ' : '') + (p.t || 'Periodo')),
+            ...evs.map((e: any) =&gt; '• ' + (e.t ? e.t + ' ' : '') + (e.ty === 'tarea' ? '☐ ' : e.ty === 'cump' ? '🎂 ' : e.ty === 'blk' ? '🔒 ' : '') + e.x),
+            ...(cfg.momc !== false ? ((mom.events || {})[today] || []).map((e: any) =&gt; '• ' + (e.t ? e.t + ' ' : '') + 'Mamá: ' + e.x) : []),
           ];
-          const who = o === &#x27;M&#x27; ? &#x27;Esta semana mamá está contigo.&#x27; : o ? `Mamá está con ${o === &#x27;A&#x27; ? &#x27;Agustín&#x27; : o === &#x27;N&#x27; ? &#x27;Natalia&#x27; : o}.` : &#x27;&#x27;;
-          await send(s, `am|${today}`, { title: `☀️ Hoy, ${dayNum} ${MES[Number(today.slice(5, 7)) - 1]}`, body: (lines.length ? lines.join(&#x27;\n&#x27;) : &#x27;Nada apuntado para hoy.&#x27;) + (who ? &#x27;\n&#x27; + who : &#x27;&#x27;), k: &#x27;day:&#x27; + today, tag: &#x27;am-&#x27; + today });
+          const who = o === 'M' ? 'Esta semana mamá está contigo.' : o ? `Mamá está con ${o === 'A' ? 'Agustín' : o === 'N' ? 'Natalia' : o}.` : '';
+          await send(s, `am|${today}`, { title: `☀️ Hoy, ${dayNum} ${MES[Number(today.slice(5, 7)) - 1]}`, body: (lines.length ? lines.join('\n') : 'Nada apuntado para hoy.') + (who ? '\n' + who : ''), k: 'day:' + today, tag: 'am-' + today });
         }
       }
       // 4) Tomas del pastillero (cfg.med = {m,t,n,r,p,x}) — igual que en Ekipo ML
@@ -150,8 +182,8 @@ Deno.serve(async (req) =&gt; {
       const taken = D.taken || {};
       if (M &amp;&amp; meds.length) {
         const pre = Math.max(0, Number(M.p) || 0), noFirst = Number(M.p) === -1, max = Number(M.x) || 0, every = Number(M.r) || 0;
-        const horas: Record&lt;string, string&gt; = { m: M.m || &#x27;&#x27;, t: M.t || &#x27;&#x27;, n: M.n || &#x27;&#x27; };
-        for (const kk of [&#x27;m&#x27;, &#x27;t&#x27;, &#x27;n&#x27;]) {
+        const horas: Record&lt;string, string&gt; = { m: M.m || '', t: M.t || '', n: M.n || '' };
+        for (const kk of ['m', 't', 'n']) {
           const hora = horas[kk];
           if (!hora || taken[`${today}|${kk}`]) continue;
           const list = meds
@@ -169,46 +201,46 @@ Deno.serve(async (req) =&gt; {
             if (noFirst &amp;&amp; slot === 0) continue;
             if (max &gt; 0 &amp;&amp; slot &gt;= max + (noFirst ? 1 : 0)) continue;
             if (max === -1) {
-              const next = ([&#x27;m&#x27;, &#x27;t&#x27;, &#x27;n&#x27;]).slice([&#x27;m&#x27;, &#x27;t&#x27;, &#x27;n&#x27;].indexOf(kk) + 1).map((x) =&gt; horas[x]).filter(Boolean)[0];
+              const next = (['m', 't', 'n']).slice(['m', 't', 'n'].indexOf(kk) + 1).map((x) =&gt; horas[x]).filter(Boolean)[0];
               if (next &amp;&amp; now &gt;= madrid(today, next).getTime()) continue;
             }
           }
           const left = list.filter((m) =&gt; !taken[`${today}|${kk}|${m.id}`]);
           if (!left.length) continue;
-          const names = left.map((m) =&gt; m.com).filter(Boolean).join(&#x27;, &#x27;);
-          const body = `${slot &lt; 0 ? &#x27;Dentro de &#x27; + Math.max(1, Math.round((at - now) / 60000)) + &#x27; min&#x27; : slot ? &#x27;Sigue sin marcar&#x27; : &#x27;Es la hora&#x27;} (${hora}): ${names}.\n${slot &lt; 0 ? &#x27;Prepara las pastillas.&#x27; : &#x27;Toca para marcarla como tomada.&#x27;}`;
+          const names = left.map((m) =&gt; m.com).filter(Boolean).join(', ');
+          const body = `${slot &lt; 0 ? 'Dentro de ' + Math.max(1, Math.round((at - now) / 60000)) + ' min' : slot ? 'Sigue sin marcar' : 'Es la hora'} (${hora}): ${names}.\n${slot &lt; 0 ? 'Prepara las pastillas.' : 'Toca para marcarla como tomada.'}`;
           await send(s, `med|${today}|${kk}|${slot}`, { title: `💊 Tu toma de la ${TOMA[kk]}`, body, k: `med:${today}|${kk}`, tag: `med-${today}-${kk}` });
         }
       }
     }
-    await db.from(&#x27;push_sent&#x27;).delete().like(&#x27;k&#x27;, &#x27;am|%&#x27;).lt(&#x27;at&#x27;, new Date(now - 30 * 86400000).toISOString());
+    await db.from('push_sent').delete().like('k', 'am|%').lt('at', new Date(now - 30 * 86400000).toISOString());
     return json({ ok: true, sent });
   }
 
   // Resto: solo un usuario con sesión iniciada en Agenda M
-  const jwt = (req.headers.get(&#x27;Authorization&#x27;) || &#x27;&#x27;).replace(&#x27;Bearer &#x27;, &#x27;&#x27;);
+  const jwt = (req.headers.get('Authorization') || '').replace('Bearer ', '');
   const { data: { user } } = await db.auth.getUser(jwt);
-  if (!user) return json({ error: &#x27;no autorizado&#x27; }, 401);
+  if (!user) return json({ error: 'no autorizado' }, 401);
   if (!k) {
     const v = webpush.generateVAPIDKeys();
-    await db.from(&#x27;push_keys&#x27;).insert({ id: 1, pub: v.publicKey, priv: v.privateKey, cron: crypto.randomUUID() });
-    ({ data: k } = await db.from(&#x27;push_keys&#x27;).select(&#x27;pub,priv,cron&#x27;).eq(&#x27;id&#x27;, 1).maybeSingle());
+    await db.from('push_keys').insert({ id: 1, pub: v.publicKey, priv: v.privateKey, cron: crypto.randomUUID() });
+    ({ data: k } = await db.from('push_keys').select('pub,priv,cron').eq('id', 1).maybeSingle());
   }
-  if (b.action === &#x27;key&#x27;) return json({ key: k!.pub });
-  if (b.action === &#x27;sub&#x27; &amp;&amp; b.sub?.endpoint) {
-    const { error } = await db.from(&#x27;agenda_subs&#x27;).upsert({ endpoint: b.sub.endpoint, user_id: user.id, sub: b.sub, cfg: b.cfg || {} });
+  if (b.action === 'key') return json({ key: k!.pub });
+  if (b.action === 'sub' &amp;&amp; b.sub?.endpoint) {
+    const { error } = await db.from('agenda_subs').upsert({ endpoint: b.sub.endpoint, user_id: user.id, sub: b.sub, cfg: b.cfg || {} });
     return json({ ok: !error, error: error?.message });
   }
-  if (b.action === &#x27;unsub&#x27; &amp;&amp; b.endpoint) {
-    await db.from(&#x27;agenda_subs&#x27;).delete().eq(&#x27;endpoint&#x27;, b.endpoint).eq(&#x27;user_id&#x27;, user.id);
+  if (b.action === 'unsub' &amp;&amp; b.endpoint) {
+    await db.from('agenda_subs').delete().eq('endpoint', b.endpoint).eq('user_id', user.id);
     return json({ ok: true });
   }
-  if (b.action === &#x27;test&#x27;) {
-    webpush.setVapidDetails(&#x27;mailto:avisos@agendam.app&#x27;, k!.pub, k!.priv);
-    const { data: subs } = await db.from(&#x27;agenda_subs&#x27;).select(&#x27;endpoint,sub&#x27;).eq(&#x27;user_id&#x27;, user.id);
+  if (b.action === 'test') {
+    webpush.setVapidDetails('mailto:avisos@agendam.app', k!.pub, k!.priv);
+    const { data: subs } = await db.from('agenda_subs').select('endpoint,sub').eq('user_id', user.id);
     const s = (subs || []).find((x) =&gt; x.endpoint === b.endpoint);
-    if (!s) return json({ ok: false, error: &#x27;dispositivo no apuntado&#x27; });
-    const r = await webpush.sendNotification(s.sub, JSON.stringify({ title: &#x27;🔔 Agenda M&#x27;, body: &#x27;Los avisos funcionan en este dispositivo.&#x27; })).then(() =&gt; true).catch(() =&gt; false);
+    if (!s) return json({ ok: false, error: 'dispositivo no apuntado' });
+    const r = await webpush.sendNotification(s.sub, JSON.stringify({ title: '🔔 Agenda M', body: 'Los avisos funcionan en este dispositivo.' })).then(() =&gt; true).catch(() =&gt; false);
     return json({ ok: r });
   }
   return json({ ok: false });
