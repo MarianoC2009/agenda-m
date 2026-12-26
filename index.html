@@ -342,6 +342,7 @@ body.tr #views,body.tr #scr,body.tr #navb,body.tr #hoyb,body.tr #prev,body.tr #t
 .plh{display:flex;align-items:center;gap:8px;margin:10px 2px 0;font-size:16px;font-weight:900}
 .plh .go{background:var(--btn);color:var(--btnt);border-radius:11px;min-height:38px;padding:0 14px;font-weight:900}
 .plmed,.plsi,.hxp{background:var(--sub)}
+.tkh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--card,#fff);border:1px solid #0001;font-weight:800}.tkh input{width:auto;min-width:110px;font-size:17px;font-weight:900}
 .pldone{width:100%;margin-top:10px;background:#2e9d3a;color:#fff;font-weight:900;border-radius:12px;min-height:46px}
 .pldone.dd{background:transparent;color:#2e9d4f;border:2px solid #2e9d4f}
 #hoyb .tb.pil{flex:0 0 46px;font-size:20px;border-color:var(--hl)}
@@ -437,7 +438,7 @@ body.tr #views,body.tr #scr,body.tr #navb,body.tr #hoyb,body.tr #prev,body.tr #t
 <script src="config.js"></script>
 <script>
 {
-const APPV='20261222094837';
+const APPV='20261226093304';
 const CFG=window.AGENDA||{};
 const $=id=>document.getElementById(id);
 const MES=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'],WS=['dom','lun','mar','mié','jue','vie','sáb'],WL=['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
@@ -539,7 +540,9 @@ function save(){RC=null;NDs=null;try{localStorage.setItem('agenda-m-data',JSON.s
 function logoSVG(k){const d=P(k||todayK()),o=momOf(K(d)),c=o?per(o).c:null;
  return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect width="100" height="100" rx="23" fill="#fbf7f2"/><rect x="14" y="14" width="72" height="74" rx="12" fill="#fff" stroke="#4a3428" stroke-width="3"/><path d="M14 26a12 12 0 0 1 12-12h48a12 12 0 0 1 12 12v8H14z" fill="#4a3428"/><text x="50" y="30" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="900" font-size="12" fill="#fff">${MES[d.getMonth()].slice(0,3).toUpperCase()}</text><text x="${c?45:50}" y="66" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="900" font-size="32" fill="#4a3428">${d.getDate()}</text><text x="${c?45:50}" y="80" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="900" font-size="10" fill="#8d7d73">${WS[d.getDay()].toUpperCase()}</text>${c?`<circle cx="74" cy="58" r="8.5" fill="${c}"/><text x="74" y="62.3" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="900" font-size="11" fill="#fff">${esc(per(o).l||o)}</text>`:''}</svg>`}
 function drawLogo(){const s=logoSVG();$('logo').innerHTML=s;$('llogo').innerHTML=s;$('fav').href='data:image/svg+xml,'+encodeURIComponent(s);
- if(PF.badge&&navigator.setAppBadge)navigator.setAppBadge(new Date().getDate()).catch(()=>{})}
+ badgeSync()}
+function badgeSync(){try{if(PF.badge){if(navigator.setAppBadge)navigator.setAppBadge(new Date().getDate()).catch(()=>{})}else if(navigator.clearAppBadge)navigator.clearAppBadge().catch(()=>{})}catch(_){}
+ try{if(window.caches)caches.open('agenda-m-flags').then(c=>c.put('badge-flag',new Response(PF.badge?'1':'0'))).catch(()=>{})}catch(_){}}
 
 /* ---------- vistas ---------- */
 const I={
@@ -1031,12 +1034,17 @@ const plOn=(m,k,i)=>(m.q||{})[k]>0&&(!m.days||!m.days.length||m.days.includes(i)
 const plShape=(m,k)=>m.q[k]===0.5&&!/cap|perla|sobre|gotas|jarabe|parche|inhal|iny/.test(m.sh)?'half':m.sh;
 function pillOk(dk,k,id){const tk=takenO();return tk[dk+'|'+k]||tk[dk+'|'+k+'|'+id]}
 function tkPrune(){const tk=takenO(),cut=K(add(new Date(),-400));for(const x of Object.keys(tk))if(x<cut)delete tk[x]}
-function togglePill(dk,k,id,ps){const tk=takenO(),f=dk+'|'+k,me={t:Date.now()};
+function tkSched(dk,k){const A=avCfg().med,S={m:A.m||'09:00',t:A.t||'15:00',n:A.n||'22:00'},d=P(dk),[h,mi]=S[k].split(':').map(Number);d.setHours(h,mi,0,0);return d}
+function tkStamp(dk,k){return dk===todayK()?Date.now():tkSched(dk,k).getTime()}
+function tkGet(dk,k){const tk=takenO(),f=dk+'|'+k;if(tk[f])return tk[f].t;let m=Infinity;for(const x in tk)if(x.startsWith(f+'|')&&tk[x].t)m=Math.min(m,tk[x].t);return isFinite(m)?m:0}
+function tkSet(dk,k,hm){const [h,mi]=hm.split(':').map(Number);if(isNaN(h))return;const d=P(dk);if(k==='n'&&h<6)d.setDate(d.getDate()+1);d.setHours(h,mi||0,0,0);const tk=takenO(),f=dk+'|'+k;for(const x in tk)if(x===f||x.startsWith(f+'|'))tk[x]={...tk[x],t:d.getTime(),h:1};save()}
+function tkRow(dk,k){const t=tkGet(dk,k);if(!t)return '';const d=new Date(t),v=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');return `<label class="tkh">🕒 Me la tomé a las<input type="time" id="tkt" data-tkt="${dk}|${k}" value="${v}"></label>`}
+function togglePill(dk,k,id,ps){const tk=takenO(),f=dk+'|'+k,me={t:tkGet(dk,k)||tkStamp(dk,k)};
  if(tk[f]){const o=tk[f];delete tk[f];ps.forEach(m=>{if(m.id!==id)tk[f+'|'+m.id]=o})}
  else if(tk[f+'|'+id])delete tk[f+'|'+id];
  else{tk[f+'|'+id]=me;if(ps.every(m=>tk[f+'|'+m.id])){tk[f]=me;ps.forEach(m=>delete tk[f+'|'+m.id])}}
  tkPrune();save();return !!pillOk(dk,k,id)}
-function toggleAll(dk,k,ps){const tk=takenO(),f=dk+'|'+k,was=!!tk[f];ps.forEach(m=>delete tk[f+'|'+m.id]);if(was)delete tk[f];else tk[f]={t:Date.now()};tkPrune();save();return !was}
+function toggleAll(dk,k,ps){const tk=takenO(),f=dk+'|'+k,was=!!tk[f];ps.forEach(m=>delete tk[f+'|'+m.id]);if(was)delete tk[f];else tk[f]={t:tkGet(dk,k)||tkStamp(dk,k)};tkPrune();save();return !was}
 function pillRows(dk,k,ps,cls){return ps.map(m=>{const ok=pillOk(dk,k,m.id);return `<button type="button" class="${cls} pck${ok?' ok':''}" data-pill="${dk}|${k}|${m.id}" aria-pressed="${!!ok}">${pillSvg(plShape(m,k),m.c,m.c2)}<span><b>${esc(m.com)}${m.dose?' '+esc(m.dose):''}</b>${m.act||m.note?`<small>${esc(m.act||'')}${m.act&&m.note?' · ':''}${esc(m.note||'')}</small>`:''}</span><i class="q">${qs(m.q[k])}</i><em class="cbx">${ok?'✓':''}</em></button>`}).join('')}
 function allBtn(dk,k,ps){const dn=takenO()[dk+'|'+k],nd=ps.filter(m=>pillOk(dk,k,m.id)).length;return `<button type="button" class="pldone${dn?' dd':''}" data-pall="${dk}|${k}">${dn?'✓ Toma hecha · desmarcar':nd?'Marcar las que faltan ('+(ps.length-nd)+')':'Marcar todas como tomadas'}</button>`}
 function plDraw(){plPg='main';const L=meds(),tk=takenO(),tod=todayK(),end=add(plW,6);
@@ -1050,7 +1058,7 @@ function plDraw(){plPg='main';const L=meds(),tk=takenO(),tod=todayK(),end=add(pl
  h+=`<label class="tgl" style="margin-top:12px">Franja de tomas de hoy encima de la barra<input type="checkbox" id="plhoyb" ${PF.hoyb!==false?'checked':''}></label>`;
  $('pillin').innerHTML=h;drawHoy()}
 function plToma(k,i){plPg='toma';const L=meds(),dk=K(add(plW,i)),t=PLT.find(x=>x[0]===k),ps=plSort(L,k).filter(m=>plOn(m,k,i)),d=add(plW,i);plTk=[k,i];
- $('pillin').innerHTML=`<div class="pltop"><h3>${t[1]} · ${WL[d.getDay()].toLowerCase()} ${d.getDate()}</h3><button id="plclose">Cerrar</button></div>`+(ps.length?'<p class="empty">Toca cada pastilla que te hayas tomado, o márcalas todas.</p>'+pillRows(dk,k,ps,'plsi')+allBtn(dk,k,ps):'<p class="empty">No hay nada en esta toma.</p>')+'<button id="plback" class="plwide">‹ Volver al pastillero</button>'}
+ $('pillin').innerHTML=`<div class="pltop"><h3>${t[1]} · ${WL[d.getDay()].toLowerCase()} ${d.getDate()}</h3><button id="plclose">Cerrar</button></div>`+(ps.length?'<p class="empty">Toca cada pastilla que te hayas tomado, o márcalas todas.</p>'+pillRows(dk,k,ps,'plsi')+tkRow(dk,k)+allBtn(dk,k,ps):'<p class="empty">No hay nada en esta toma.</p>')+'<button id="plback" class="plwide">‹ Volver al pastillero</button>'}
 function plForm(m){plPg='form';plE=m?m.id:null;plDel=false;plF=m?JSON.parse(JSON.stringify(m)):{sh:'round',c:'#ffffff',q:{m:0,t:0,n:0},days:[]};plFormDraw();$('pill').scrollTop=0}
 function plRead(){for(const [id,k] of [['pfcom','com'],['pfact','act'],['pfdose','dose'],['pfwhy','why'],['pfnote','note']]){const x=$(id);if(x)plF[k]=x.value}}
 function plFormDraw(){const v=k=>esc(plF[k]||''),all=!plF.days||!plF.days.length;
@@ -1113,7 +1121,8 @@ function drawHoy(){try{drawHoy0()}finally{hoyChk()}}
 function drawHoy0(){const hb=$('hoyb'),I=hoyInfo(),has=meds().length>0;hb.hidden=!has||PF.hoyb===false||!I.T.length;if(hb.hidden){hoyK=null;return}
  const d=new Date();hb.querySelector('.hb').innerHTML=`<small>Hoy<br>${WS[d.getDay()]} ${d.getDate()}</small>`+I.T.map(x=>`<button class="tb${x.dn?' y':x.nd?' pt':''}" style="--k:${x.c}" data-hk="${x.k}" aria-expanded="${hoyK===x.k}">${x.dn?'✓ ':PLE[x.k]+' '}${x.n}<em>${x.dn?'tomada':x.nd?x.nd+' de '+x.ps.length:'pendiente'}</em></button>`).join('')+'<button class="tb pil" data-hopen aria-label="Abrir pastillero">💊</button>';
  const hx=$('hoyx');if(!hoyK||!I.T.find(x=>x.k===hoyK)){hx.hidden=true;hoyK=null;return}const x=I.T.find(y=>y.k===hoyK);hx.hidden=false;
- hx.innerHTML=`<h4>${PLE[x.k]} ${x.n} · hoy<button data-hclose>Cerrar</button></h4>`+pillRows(I.dk,x.k,x.ps,'hxp')+allBtn(I.dk,x.k,x.ps)}
+ hx.innerHTML=`<h4>${PLE[x.k]} ${x.n} · hoy<button data-hclose>Cerrar</button></h4>`+pillRows(I.dk,x.k,x.ps,'hxp')+tkRow(I.dk,x.k)+allBtn(I.dk,x.k,x.ps)}
+document.addEventListener('change',e=>{const x=e.target;if(!x.dataset||!x.dataset.tkt||!x.value)return;const [dk,k]=x.dataset.tkt.split('|');tkSet(dk,k,x.value);toast('Hora de la toma: '+x.value);x.blur();drawHoy();if(plPg==='toma'&&plTk)plToma(plTk[0],plTk[1])});
 $('hoyb').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
  if(t.dataset.hk){hoyK=hoyK===t.dataset.hk?null:t.dataset.hk;return drawHoy()}
  if(t.hasAttribute('data-hclose')){hoyK=null;return drawHoy()}
@@ -1219,7 +1228,7 @@ $('cfgin').addEventListener('change',async e=>{const x=e.target,m={cauto:'auto',
  if(x.dataset.avh){avCfg().med[x.dataset.avh]=x.value;resub();return}
  if(x.id==='cfoto'&&x.files&&x.files[0]){const f=x.files[0],img=new Image();img.onload=()=>{const c=document.createElement('canvas'),sc=Math.min(1,1400/Math.max(img.width,img.height));c.width=img.width*sc;c.height=img.height*sc;c.getContext('2d').drawImage(img,0,0,c.width,c.height);try{localStorage.setItem('agenda-m-foto',c.toDataURL('image/jpeg',.8));PF.bg='foto';PF.th='ninguno';PF.auto=false;savePF();applyTheme();drawCfg()}catch(_){toast('La foto es demasiado grande')}};img.src=URL.createObjectURL(f);return}
  if(x.id==='clock'){if(x.checked){PINSET=true;drawCfg()}else{localStorage.removeItem('agenda-m-pin');localStorage.removeItem('agenda-m-bio');PINSET=false;drawCfg();toast('Código quitado')}return}
- if(x.id==='cbadge'){PF.badge=x.checked;savePF();if(PF.badge){try{if('Notification' in window&&Notification.permission==='default')await Notification.requestPermission()}catch(_){}if(navigator.setAppBadge)navigator.setAppBadge(new Date().getDate()).then(()=>toast('Listo: el icono muestra el día')).catch(()=>toast('Este dispositivo no deja poner número en el icono'));else toast('Este dispositivo no deja poner número en el icono. En iPhone, instala la app en la pantalla de inicio.')}else if(navigator.clearAppBadge)navigator.clearAppBadge().catch(()=>{})}});
+ if(x.id==='cbadge'){PF.badge=x.checked;savePF();badgeSync();if(PF.badge){try{if('Notification' in window&&Notification.permission==='default')await Notification.requestPermission()}catch(_){}if(navigator.setAppBadge)navigator.setAppBadge(new Date().getDate()).then(()=>toast('Listo: el icono muestra el día')).catch(()=>toast('Este dispositivo no deja poner número en el icono'));else toast('Este dispositivo no deja poner número en el icono. En iPhone, instala la app en la pantalla de inicio.')}else if(navigator.clearAppBadge)navigator.clearAppBadge().catch(()=>{})}});
 $('cfgin').addEventListener('click',async e=>{const t=e.target.closest('button');if(!t)return;
  if(t.id==='cok')return closeSheets();if(t.id==='cback'){CP='';PINSET=false;return drawCfg()}
  if(t.dataset.go){CP=t.dataset.go;$('cfg').scrollTop=0;return drawCfg()}
@@ -1272,7 +1281,7 @@ function schedule(){dirty=true;clearTimeout(timer);timer=setTimeout(flush,700)}
 async function flush(){clearTimeout(timer);if(!sb||!SESS||!dirty)return;const cur=canon(D);dirty=false;if(cur===lastSent)return;
  const at=new Date().toISOString();myAt=at;const {error}=await sb.from('agenda').upsert({user_id:SESS.user.id,data:D,updated_at:at});if(error){dirty=true;toast('Sin conexión: se guardará al volver');return}lastSent=cur}
 addEventListener('visibilitychange',()=>{if(document.hidden)flush();else{pull();drawLogo()}});addEventListener('online',()=>{if(dirty)flush();pull()});
-const editing=()=>dirty||!!document.querySelector('.sheet.open')||['nt','nb','nti','rqi','rq','nq','resi','rex','ren'].includes(document.activeElement?.id);
+const editing=()=>dirty||!!document.querySelector('.sheet.open')||['tkt','nt','nb','nti','rqi','rq','nq','resi','rex','ren'].includes(document.activeElement?.id);
 function applyMine(d){if(!d||typeof d!=='object')return;D=d;D.cats??=JSON.parse(JSON.stringify(DEFCATS));D.per??=[];D.ev??={};D.notes??={};NDs=null;if(migrate())setTimeout(save,50);lastSent=canon(D);try{localStorage.setItem('agenda-m-data',JSON.stringify(D))}catch(e){}}
 function applyMom(d){if(!d||typeof d!=='object')return;M={weeks:d.weeks||{},days:d.days||{},free:d.free||{},events:d.events||{},people:d.people||{}};try{localStorage.setItem('agenda-m-mama',JSON.stringify(M))}catch(e){}syncColors()}
 let subbed=false;
