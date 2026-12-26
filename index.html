@@ -381,6 +381,9 @@ body.tr #views,body.tr #scr,body.tr #navb,body.tr #hoyb,body.tr #prev,body.tr #t
 .ths .tp{height:52px;display:grid;place-items:center;font-size:24px}.ths .tn{font-size:13px;padding:3px 2px;font-weight:800}
 .bgg small{display:block;color:var(--soft);font-weight:700;font-size:13px;margin:4px 0 2px}
 .sws{display:flex;flex-wrap:wrap;gap:8px}
+.gred{display:grid;grid-template-columns:110px 1fr;gap:8px 10px;align-items:start}.gprev{grid-row:span 2;height:110px;border-radius:14px;border:3px solid transparent;box-shadow:0 0 0 1px var(--hl);font-weight:900;color:#fff;text-shadow:0 1px 3px #0009}.gprev[aria-pressed=true]{border-color:var(--ink)}
+.gcols{display:flex;gap:8px;align-items:end;flex-wrap:wrap}.gcols label{display:grid;gap:2px;font-size:12px;font-weight:800;color:var(--soft)}.gcols input{width:52px;height:40px;padding:2px;border-radius:10px}.gx{min-height:40px;width:34px;border-radius:10px;background:var(--sub);font-weight:900}
+.gacts{display:flex;flex-wrap:wrap;gap:6px}.gacts button{background:var(--sub);border-radius:16px;min-height:34px;padding:0 10px;font-weight:800;font-size:13px}.gacts button[aria-pressed=true]{background:var(--btn);color:var(--btnt)}
 .sws button{width:46px;height:46px;border-radius:12px;overflow:hidden;display:grid;grid-template-rows:1fr 1fr;padding:0;border:3px solid transparent;box-shadow:0 0 0 1px var(--hl)}
 .sws button[aria-pressed=true]{border-color:var(--ink)}
 .sws button span{display:block}
@@ -444,7 +447,7 @@ body.tr #views,body.tr #scr,body.tr #navb,body.tr #hoyb,body.tr #prev,body.tr #t
 <script src="config.js"></script>
 <script>
 {
-const APPV='20261226095313';
+const APPV='20261226095708';
 const CFG=window.AGENDA||{};
 const $=id=>document.getElementById(id);
 const MES=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'],WS=['dom','lun','mar','mié','jue','vie','sáb'],WL=['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
@@ -460,7 +463,7 @@ let D=ldj('agenda-m-data',null);
 if(!D||typeof D!=='object')D={};
 D.cats??=JSON.parse(JSON.stringify(DEFCATS));D.per??=[];D.ev??={};D.notes??={};
 let M=ldj('agenda-m-mama',{});           // copia de solo lectura de Ekipo ML
-const PF=Object.assign({theme:'auto',momc:true,badge:false,hoyb:true,view:'last',start:'hoy',th:'ninguno',auto:false,bg:'arena',style:'papel',size:'m',fest:false,wn:false},ldj('agenda-m-prefs',{}));
+const PF=Object.assign({theme:'auto',momc:true,momall:false,badge:false,hoyb:true,view:'last',start:'hoy',th:'ninguno',auto:false,bg:'arena',style:'papel',size:'m',fest:false,wn:false},ldj('agenda-m-prefs',{}));
 const VIEWN=['12','6','4','2','1','w','d'];
 const U=Object.assign({n:innerWidth<700?'1':'4',modes:{},a:null,sel:todayK(),tab:'c'},ldj('agenda-m-ui',{}));
 {const n=new Date(),c=n.getFullYear()*12+n.getMonth();U.a=(PF.start==='last'&&Number.isFinite(U.a))?U.a:c;U.sel=todayK();if(PF.view!=='last'&&VIEWN.includes(PF.view))U.n=PF.view}
@@ -477,12 +480,14 @@ const TH={
  otono:{n:'Otoño',ico:'🍂',bg:pat(['🍂','🍁','🌰','🍄'],'linear-gradient(170deg,#f8e2c4,#eec59a)',72,.45),mc:'#fffaf2',mb:'2px solid #b5651d',mh:'#f3d2a6',mhc:'#7a3b0c',mi:'#5a3518',dz:['🍁','🍂','🌰'],bar:'#fffaf2',tint:'#f3e4cf'},
  fiesta:{n:'Fiesta',ico:'🎉',bg:pat(['🎈','🎉','🎊','✨'],'radial-gradient(circle at 30% 20%,#fff4d6,#ffe1ec)',70,.5),mc:'#ffffff',mb:'3px dotted #d63384',mh:'linear-gradient(90deg,#ff6b9d,#ffb347,#6bc5ff)',mhc:'#fff',mi:'#4a2a3a',dz:['🎈','🎉','🎂'],bar:'#ffffff',tint:'#fbe9ef'}
 };
+function gradCfg(){PF.grad??={a:'#ffd3a8',m:'',b:'#b9aef0',d:'180'};return PF.grad}
+function gradCss(g){g=g||gradCfg();return `linear-gradient(${g.d||180}deg,${g.a}${g.m?','+g.m:''},${g.b})`}
 const BGS=[
  ['Lisos','arena','Arena','#e9e7e4','#1b1a19'],['Lisos','blanco','Blanco','#ffffff','#111111'],['Lisos','cielo','Cielo','#dcecf8','#0e1a24'],['Lisos','salvia','Salvia','#e3ebdd','#151c14'],['Lisos','melocoton','Melocotón','#fbe3d3','#241914'],['Lisos','lavanda','Lavanda','#e8e4f4','#191726'],
- ['Degradados','amanecer','Amanecer','linear-gradient(170deg,#ffe2c6,#f9c9d4 55%,#d9d4f5)','linear-gradient(170deg,#3a2230,#241a33 60%,#141a2e)'],
- ['Degradados','mar','Mar','linear-gradient(170deg,#e4f6fb,#bfe3f2 60%,#9fd0e8)','linear-gradient(170deg,#0d2533,#0b1c29 60%,#08131d)'],
- ['Degradados','huerta','Huerta','linear-gradient(170deg,#f1f6e4,#d7ebc9 60%,#bfdcb2)','linear-gradient(170deg,#1c2a17,#152112 60%,#0e170c)'],
- ['Degradados','atardecer','Atardecer','linear-gradient(170deg,#ffe9b8,#ffc38a 55%,#f59a7a)','linear-gradient(170deg,#3b2414,#2c1912 55%,#1d0f0c)'],
+ ['Degradados','amanecer','Amanecer','linear-gradient(170deg,#ffd3a8 0%,#f7a9bf 50%,#b9aef0 100%)','linear-gradient(170deg,#6a2f45 0%,#3d2463 50%,#14203f 100%)'],
+ ['Degradados','mar','Mar','linear-gradient(170deg,#d8f4fb 0%,#8fd0ec 50%,#4aa3d6 100%)','linear-gradient(170deg,#12506b 0%,#0c3450 50%,#061a2b 100%)'],
+ ['Degradados','huerta','Huerta','linear-gradient(170deg,#eef7d8 0%,#b9e0a0 50%,#7fbf73 100%)','linear-gradient(170deg,#3c5a24 0%,#1f3a18 50%,#0b190a 100%)'],
+ ['Degradados','atardecer','Atardecer','linear-gradient(170deg,#ffe39a 0%,#ffa35c 50%,#e8605a 100%)','linear-gradient(170deg,#7a3c16 0%,#4d1f1a 50%,#1d0c14 100%)'],
  ['Texturas','cuaderno','Cuaderno','repeating-linear-gradient(0deg,#f6f3ea 0 23px,#d8e2ee 23px 24px),#f6f3ea','repeating-linear-gradient(0deg,#1c1b19 0 23px,#2c3440 23px 24px),#1c1b19'],
  ['Texturas','cuadricula','Cuadrícula','linear-gradient(#e2ddd5 1px,transparent 1px) 0 0/18px 18px,linear-gradient(90deg,#e2ddd5 1px,transparent 1px) 0 0/18px 18px,#f3f0ea','linear-gradient(#2c2a27 1px,transparent 1px) 0 0/18px 18px,linear-gradient(90deg,#2c2a27 1px,transparent 1px) 0 0/18px 18px,#1b1a19'],
  ['Texturas','puntos','Puntos','radial-gradient(#cfc6bb 1.2px,transparent 1.4px) 0 0/14px 14px,#efebe5','radial-gradient(#3b3631 1.2px,transparent 1.4px) 0 0/14px 14px,#1b1a19'],
@@ -505,7 +510,7 @@ function applyTheme(){const r=document.documentElement,b=document.body,m=((U.a%1
  const V=['--card','--ink','--soft','--bg','--line','--tbg','--btn','--btnt','--sub'];
  if(T.bg){r.dataset.theme='light';const v={'--card':T.bar,'--ink':T.mi,'--soft':T.mi+'b3','--bg':T.tint,'--line':T.mb.split(' ').pop(),'--tbg':T.bg,'--btn':T.mi,'--btnt':'#fff','--sub':T.tint};for(const k of V)r.style.setProperty(k,v[k]);b.classList.add('thm')}
  else{for(const k of V)r.style.removeProperty(k);b.classList.remove('thm')}
- b.classList.remove('bgx');if(!T.bg){let bg=null;if(PF.bg==='foto'){const ph=localStorage.getItem('agenda-m-foto');if(ph){bg=`center/cover no-repeat url(${ph})`;r.style.setProperty('--card',isDark()?'#26201ce6':'#f7f5f2e6')}}else{const x=BGS.find(z=>z[1]===PF.bg);if(x&&x[1]!=='arena')bg=isDark()?x[4]:x[3]}
+ b.classList.remove('bgx');if(!T.bg){let bg=null;if(PF.bg==='foto'){const ph=localStorage.getItem('agenda-m-foto');if(ph){bg=`center/cover no-repeat url(${ph})`;r.style.setProperty('--card',isDark()?'#26201ce6':'#f7f5f2e6')}}else if(PF.bg==='mio')bg=gradCss();else{const x=BGS.find(z=>z[1]===PF.bg);if(x&&x[1]!=='arena')bg=isDark()?x[4]:x[3]}
   if(bg){r.style.setProperty('--bgx',bg);b.classList.add('bgx')}}
  b.classList.toggle('st-plano',PF.style==='plano');b.classList.toggle('st-lineas',PF.style==='lineas');b.classList.toggle('wnon',!!PF.wn)}
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>render(true));
@@ -516,6 +521,7 @@ const DEFP={A:{n:'Agustín',c:'#1a9be8'},N:{n:'Natalia',c:'#f47a2a'},M:{n:'Maria
 const per=l=>Object.assign({l},DEFP[l]||{n:l,c:'#999'},(M.people&&M.people[l])||{});
 const momOf=k=>{const days=M.days||{};if(k in days)return days[k]||'';if((M.free||{})[k.slice(0,7)])return '';return (M.weeks||{})[K(monday(P(k)))]||''};
 const momWeek=w=>(M.weeks||{})[K(w)]||'';
+const momShow=o=>{const m=PF.momp||(PF.momall?'all':'M');return !!o&&m!=='none'&&(o==='M'||m==='all')},momPaint=k=>{const o=momOf(k);return momShow(o)?'var(--'+o+')':null};
 const momEv=k=>PF.momc?((M.events||{})[k]||[]):[];
 function syncColors(){const r=document.documentElement;for(const l of ['A','N','M'])r.style.setProperty('--'+l,per(l).c)}
 
@@ -587,12 +593,12 @@ const rangeM=()=>{const ms=months(),[y0,m0]=ms[0],[y1,m1]=ms.at(-1);return [K(ne
 
 function month(y,m){const f=new Date(y,m,1),l=new Date(y,m+1,0),tk=todayK(),cur=new Date();
  let h=`<div class="mon${cur.getFullYear()===y&&cur.getMonth()===m?' cur':''}" data-go="${y*12+m}"><h3>${MES[m].toUpperCase()} ${y}</h3><div class="wk h">${'LMXJVSD'.split('').map(x=>`<span>${x}</span>`).join('')}<span></span></div>`;
- const runs=(arr,cls,toEnd)=>{let x='';for(let i=0;i<7;){const c=arr[i];let j=i;while(j<7&&arr[j]===c)j++;if(c){const te=toEnd&&j===7&&c==='var(--M)';x+=`<span class="${cls}" style="--c:${c};left:calc(${i} * (100% - var(--lw)) / 7);right:${te?'0px':`calc(100% - ${j} * (100% - var(--lw)) / 7)`}"></span>`}i=j}return x};
+ const runs=(arr,cls,toEnd)=>{let x='';for(let i=0;i<7;){const c=arr[i];let j=i;while(j<7&&arr[j]===c)j++;if(c){const te=toEnd&&j===7&&c===toEnd;x+=`<span class="${cls}" style="--c:${c};left:calc(${i} * (100% - var(--lw)) / 7);right:${te?'0px':`calc(100% - ${j} * (100% - var(--lw)) / 7)`}"></span>`}i=j}return x};
  for(let w=monday(f);w<=l;w=add(w,7)){const own=momWeek(w),fill=[],strk=[],und=[],blk=[],ks=[];
   for(let i=0;i<7;i++){const d=add(w,i),k=K(d);ks.push(k);if(d.getMonth()!==m){fill.push(null);strk.push(null);und.push(null);blk.push(null);continue}const ps=perAll(k),pf=ps.find(p=>!p.st||p.st==='fill'),pt=ps.find(p=>p.st==='strike'),pu=ps.find(p=>p.st==='under'),pb=ps.find(p=>p.st==='block');blk.push(pb?pcol(pb):null);
-   fill.push(pf?pcol(pf):momOf(k)==='M'?'var(--M)':null);strk.push(pt?pcol(pt):null);und.push(pu?pcol(pu):null)}
-  const mine=own==='M';h+='<div class="wk">'+(PF.wn?`<span class="wn">${isoW(w)}</span>`:'')+runs(fill,'band',mine);
-  if(mine&&fill[6]!=='var(--M)')h+=`<span class="band" style="background:var(--M);right:0;width:var(--lw)"></span>`;
+   fill.push(pf?pcol(pf):momPaint(k));strk.push(pt?pcol(pt):null);und.push(pu?pcol(pu):null)}
+  const mine=momShow(own)?'var(--'+own+')':'';h+='<div class="wk">'+(PF.wn?`<span class="wn">${isoW(w)}</span>`:'')+runs(fill,'band',mine);
+  if(mine&&fill[6]!==mine)h+=`<span class="band" style="background:${mine};right:0;width:var(--lw)"></span>`;
   h+=runs(blk,'blkb')+runs(und,'undl')+runs(strk,'strk');
   for(let i=0;i<7;i++){const d=add(w,i),k=ks[i];if(d.getMonth()!==m){h+='<span></span>';continue}const ev=evOf(k),mc=momEv(k).length,r=mc?'var(--mom)':ev.length?pcol(ev[0]):null;
    h+=`<span class="dd${fill[i]?' on':''}${r?' ring':''}${PF.fest&&festOf(d.getFullYear())[k]?' fest':''}${noteDays().has(k)?' hn':''}${k===tk?' today':''}${U.n==='1'&&k===U.sel?' sel':''}" data-day="${k}" style="${r?'--r:'+r:''}"><span class="num">${d.getDate()}</span></span>`}
@@ -608,7 +614,7 @@ function rowsFor(a,b,o={}){const R=[];
  D.per.forEach(p=>{if(p.b<a||p.a>b)return;R.push([p.a<a?a:p.a,`<b>${esc(perName(p))}</b> · ${fmtR(p)}`,pcol(p),'per','p:'+p.id])});
  for(let d=P(a);K(d)<=b;d=add(d,1)){const k=K(d);evOf(k).forEach(e=>{if(e._late&&(e._d||e._k)>=a)return;R.push([k,`${e.ty==='tarea'?`<i class="tck${e.done?' on':''}" data-tdone="${e._k||k}|${e.id}" role="checkbox" aria-checked="${!!e.done}" aria-label="Hecha"></i>`:e.ty==='rem'?`<i class="tck" data-rdone="${e.id}" role="checkbox" aria-checked="false" aria-label="Hecho"></i>`:''}${e.t?`<b>${e.t}${e.e?'–'+e.e:''}</b> `:''}${evTxt(k,e)}`,pcol(e),e.ty==='blk'?'blk':'',evRef(k,e)])})}
  if(PF.momc)for(const k in (M.events||{}))if(k>=a&&k<=b)(M.events[k]||[]).forEach(e=>R.push([k,`${e.t?`<b>${esc(e.t)}</b> `:''}Mamá: ${esc(e.x)}`,'var(--mom)','mom','']));
- if(o.mom!==false){for(let w=monday(P(a));K(w)<=b;w=add(w,7))if(momWeek(w)==='M'){const k=K(w)<a?a:K(w);R.push([k,'<b>Semana con mamá</b>','var(--M)','mom',''])}}
+ if(o.mom!==false){for(let w=monday(P(a));K(w)<=b;w=add(w,7)){const ow=momWeek(w);if(momShow(ow)){const k=K(w)<a?a:K(w);R.push([k,ow==='M'?'<b>Semana con mamá</b>':`Mamá con ${esc(per(ow).n)}`,'var(--'+ow+')','mom',''])}}}
  return R.sort((x,y)=>x[0].localeCompare(y[0])||(x[3]==='per'?-1:0))}
 function listOf(R,title,empty){const tk=todayK();let h='<div class="list">',cur='';if(title)h+=`<h4>${title}</h4>`;
  R.forEach(r=>{const mm=r[0].slice(0,7);if(!title&&mm!==cur){cur=mm;h+=`<h4>${MES[+mm.slice(5)-1]} ${mm.slice(0,4)}</h4>`}const d=P(r[0]);
@@ -619,7 +625,7 @@ function line(){const [a,b]=rangeM(),R=rowsFor(a,b);let h='<div class="tlw"><div
  h+=`<span class="dl"><small>${WS[d.getDay()]}</small>${d.getDate()}</span><span class="ax" style="${seg?'--cc:'+r[2]+';':''}--k:${r[2]}">${seg?'':'<i></i>'}</span><button class="tx" ${r[4]?`data-open="${r[4]}"`:`data-day="${r[0]}"`}>${seg?`<span class="pb" style="--k:${r[2]}">${r[1].replace(/<\/?b>/g,'')}</span>`:r[1]}</button>`});
  if(!R.length)h+='<p class="empty" style="grid-column:1/-1">Nada apuntado en estos meses.</p>';return h+'</div></div>'}
 function yline(){let h='<div class="ybar">';months().forEach(([y,m])=>{const days=new Date(y,m+1,0).getDate(),pre=y+'-'+pad(m+1);let bars='';
- for(let d=1;d<=days;d++){if(momOf(pre+'-'+pad(d))==='M')bars+=`<i class="m" style="--c:var(--M);left:${(d-1)/days*100}%;width:${100/days+.4}%"></i>`}
+ for(let d=1;d<=days;d++){const mc=momPaint(pre+'-'+pad(d));if(mc)bars+=`<i class="m" style="--c:${mc};left:${(d-1)/days*100}%;width:${100/days+.4}%"></i>`}
  D.per.forEach(p=>{if(p.b<pre+'-01'||p.a>pre+'-31')return;const a=p.a<pre+'-01'?1:+p.a.slice(8),b=p.b.slice(0,7)>pre?days:+p.b.slice(8);bars+=`<i style="--c:${pcol(p)};left:${(a-1)/days*100}%;width:${(b-a+1)/days*100}%"></i>`});
  for(const k in D.ev)if(k.startsWith(pre)&&D.ev[k].length){const d=+k.slice(8);bars+=`<i style="--c:${pcol(D.ev[k][0])};left:${(d-1)/days*100}%;width:4px;border-radius:2px;opacity:.85"></i>`}
  h+=`<div class="yr2" data-go="${y*12+m}"><span>${MES[m].slice(0,3)} ${String(y).slice(2)}</span><span class="tr">${bars}</span></div>`});
@@ -1200,7 +1206,7 @@ const VNAME={last:'La última','12':'Año','6':'6 meses','4':'4 meses','2':'2 me
 function openCfg(){CP='';drawCfg();openSheet('cfg')}
 const tg=(id,t,sm,on)=>`<label class="tgl2"><span>${t}${sm?`<small>${sm}</small>`:''}</span><input type="checkbox" id="${id}" ${on?'checked':''}></label>`;
 const sg=(pk,opts)=>`<div class="seg" data-pk="${pk}">${opts.map(([v,t])=>`<button data-pv="${v}" aria-pressed="${String(PF[pk])===v}">${t}</button>`).join('')}</div>`;
-function cvOf(k){if(k==='bars'){const B=bars();return B.st?B.tabs.length+' pestañas':'Sin pestañas'}const em=SESS&&SESS.user?SESS.user.email:'';return {vista:VNAME[PF.view]||'',apar:PF.auto?'Según la época':PF.th!=='ninguno'?TH[PF.th].n:(BGS.find(x=>x[1]===PF.bg)||[0,0,PF.bg==='foto'?'Foto propia':''])[2],tipos:Object.keys(D.cats).length+' tipos',most:[PF.fest&&'Festivos',PF.wn&&'Nº semana',PF.momc&&'Mamá'].filter(Boolean).join(', '),avis:PF.push?'Activados':'Desactivados',pill:meds().length?meds().length+' medicamento'+(meds().length>1?'s':''):'Vacío',seg:localStorage.getItem('agenda-m-pin')?'Con código':'',dat:em}[k]||''}
+function cvOf(k){if(k==='bars'){const B=bars();return B.st?B.tabs.length+' pestañas':'Sin pestañas'}const em=SESS&&SESS.user?SESS.user.email:'';return {vista:VNAME[PF.view]||'',apar:PF.auto?'Según la época':PF.th!=='ninguno'?TH[PF.th].n:(BGS.find(x=>x[1]===PF.bg)||[0,0,PF.bg==='foto'?'Foto propia':PF.bg==='mio'?'Mi degradado':''])[2],tipos:Object.keys(D.cats).length+' tipos',most:[PF.fest&&'Festivos',PF.wn&&'Nº semana',PF.momc&&'Mamá'].filter(Boolean).join(', '),avis:PF.push?'Activados':'Desactivados',pill:meds().length?meds().length+' medicamento'+(meds().length>1?'s':''):'Vacío',seg:localStorage.getItem('agenda-m-pin')?'Con código':'',dat:em}[k]||''}
 function drawCfg(){const top=`<div class="ctop">${CP?'<button id="cback">‹ Atrás</button>':'<span></span>'}<h3>${CP?CT[CP][1]:'Configuración'}</h3><button id="cok">Cerrar</button></div>`;let h='';
  if(!CP)h=`<p class="empty">Casi todo se guarda solo en este dispositivo. Tus planes, periodos y pastillero se guardan en tu cuenta.</p><div class="cmenu">${Object.entries(CT).map(([k,[ic,t]])=>`<button class="crow" data-go="${k}"><span class="ci">${ic}</span><span class="ct">${t}</span><span class="cv">${esc(cvOf(k))}</span><span class="ca">›</span></button>`).join('')}</div>`;
  else if(CP==='vista')h=`<div class="sl">Vista al abrir</div>${sg('view',Object.entries(VNAME))}<div class="sl">Al abrir, empezar en</div>${sg('start',[['hoy','El mes actual'],['last','Donde lo dejé']])}`;
@@ -1208,7 +1214,10 @@ function drawCfg(){const top=`<div class="ctop">${CP?'<button id="cback">‹ Atr
   h=`<div class="sl">Modo</div>${sg('theme',[['auto','Automático'],['light','Claro'],['dark','Oscuro']])}
   <div class="sl">Tema de temporada</div><p class="empty">Cambia el fondo y los colores. Manda sobre el fondo.</p><div class="ths">${Object.entries(TH).map(([k,t])=>`<button data-th="${k}" aria-pressed="${!PF.auto&&PF.th===k}"><span class="tp" style="background:${t.bg||'var(--bg)'}">${t.ico}</span><span class="tn">${t.n}</span></button>`).join('')}</div>
   ${tg('cauto','Cada mes con su época','Diciembre con Navidad, marzo con Fallas, agosto con verano…',PF.auto)}
-  <div class="sl">Fondo</div><p class="empty">Cada muestra: arriba claro, abajo oscuro.</p>${['Lisos','Degradados','Texturas','Familia'].map(g=>`<div class="bgg"><small>${g}</small><div class="sws">${BGS.filter(x=>x[0]===g).map(x=>`<button data-bg="${x[1]}" title="${x[2]}" aria-label="Fondo ${x[2]}" aria-pressed="${noTh&&PF.bg===x[1]}"><span style="background:${x[3]}"></span><span style="background:${x[4]}"></span></button>`).join('')}</div></div>`).join('')}
+  <div class="sl">Fondo</div><p class="empty">Cada muestra: arriba claro, abajo oscuro. Abajo del todo puedes hacer tu propio degradado.</p>${['Lisos','Degradados','Texturas','Familia'].map(g=>`<div class="bgg"><small>${g}</small><div class="sws">${BGS.filter(x=>x[0]===g).map(x=>`<button data-bg="${x[1]}" title="${x[2]}" aria-label="Fondo ${x[2]}" aria-pressed="${noTh&&PF.bg===x[1]}"><span style="background:${x[3]}"></span><span style="background:${x[4]}"></span></button>`).join('')}</div></div>`).join('')}
+  <div class="bgg"><small>Mi degradado</small><div class="gred"><button data-bg="mio" class="gprev" aria-label="Usar mi degradado" aria-pressed="${noTh&&PF.bg==='mio'}" style="background:${gradCss()}">${noTh&&PF.bg==='mio'?'✓ En uso':'Usar'}</button>
+   <div class="gcols"><label>Arriba<input type="color" id="cga" value="${gradCfg().a}"></label><label>${gradCfg().m?'Centro':'+ Centro'}<input type="color" id="cgm" value="${gradCfg().m||'#ffffff'}"></label>${gradCfg().m?'<button data-gm0 class="gx" aria-label="Quitar color del centro">✕</button>':''}<label>Abajo<input type="color" id="cgb" value="${gradCfg().b}"></label></div>
+   <div class="gacts"><button data-ginv>⇅ Dar la vuelta</button>${[['180','↓ Recto'],['160','↘ Inclinado'],['90','→ De lado']].map(([d,n])=>`<button data-gdir="${d}" aria-pressed="${String(gradCfg().d)===d}">${n}</button>`).join('')}</div></div></div>
   <div class="bgg"><small>Foto</small><div class="sws"><label class="ph" aria-pressed="${noTh&&PF.bg==='foto'}">${ph?'Cambiar foto':'Subir foto'}<input type="file" accept="image/*" id="cfoto" hidden></label>${ph?'<button data-bg="foto" class="ph2">Usar mi foto</button>':''}</div></div>
   <div class="sl">Estilo de los meses</div>${sg('style',[['papel','Papel con cinta'],['plano','Plano'],['lineas','Solo líneas']])}
   <div class="sl">Tamaño de letra</div>${sg('size',[['s','Pequeña'],['m','Normal'],['l','Grande']])}`}
@@ -1219,7 +1228,7 @@ function drawCfg(){const top=`<div class="ctop">${CP?'<button id="cback">‹ Atr
   <div class="sl">Barra de modos (Con lista, Calendario, Lista…)</div>${tg('bsn','Mostrar la barra de modos','Cambia según la vista',B.sn)}${tg('blp','Solo al mantener pulsado Calendario','Si lo quitas, la barra se ve siempre',B.lp)}${tg('bnl','Con el nombre debajo','',B.nl)}
   <div class="sl">Otras</div>${tg('choyb','Franja de tomas de hoy','Encima de la barra de abajo, si tienes medicación',PF.hoyb!==false)}
   <button class="plwide" id="breset">Dejar las barras como venían</button>`}
- else if(CP==='most')h=tg('cfest','Festivos de la Comunidad Valenciana','Punto rojo en el día. Los locales de cada pueblo no salen.',PF.fest)+tg('cwn','Números de semana','A la izquierda de cada semana',PF.wn)+tg('cmomc','Citas de mamá','Las que se apuntan en Ekipo ML, solo para verlas',PF.momc)+tg('choyb','Franja de tomas de hoy','Encima de la barra de abajo, si tienes medicación',PF.hoyb!==false);
+ else if(CP==='most')h=tg('cfest','Festivos de la Comunidad Valenciana','Punto rojo en el día. Los locales de cada pueblo no salen.',PF.fest)+tg('cwn','Números de semana','A la izquierda de cada semana',PF.wn)+tg('cmomc','Citas de mamá','Las que se apuntan en Ekipo ML, solo para verlas',PF.momc)+`<div class="sl">Semanas de mamá pintadas</div><div class="seg">${[['M','Solo las mías'],['all','Todas'],['none','Ninguna']].map(([v,n])=>`<button type="button" data-momp="${v}" aria-pressed="${(PF.momp||(PF.momall?'all':'M'))===v}">${n}</button>`).join('')}</div><p class="empty" style="margin-top:2px">La letra de quién tiene a mamá sale siempre a la derecha de cada semana.</p>`+tg('choyb','Franja de tomas de hoy','Encima de la barra de abajo, si tienes medicación',PF.hoyb!==false);
  else if(CP==='avis'){const A=avCfg(),M=A.med,ios=isIOS&&!standalone;
   h=(PF.avErr&&!PF.push?`<p class="avErr">${esc(PF.avErr)}</p>`:'')+tg('cpush','Avisos en este dispositivo',ios?'En iPhone, primero añade la app a la pantalla de inicio y ábrela desde el icono':'Te llegan aunque la app esté cerrada',!!PF.push)+(PF.push?'<button id="ptest" class="bigb">Mandar un aviso de prueba</button>':'')+
   `<div class="sl">Tus planes: avisarme antes</div><div class="seg" id="avl">${[[0,'Sin aviso'],...LP.map(m=>[m,fmtL2(m)])].map(([m,t])=>`<button data-avl="${m}" aria-pressed="${m?A.leads.includes(m):!A.leads.length}">${t}</button>`).join('')}</div><p class="empty">Puedes elegir varios. Los planes sin hora cuentan como a las 9:00.</p>
@@ -1241,7 +1250,8 @@ function drawCfg(){const top=`<div class="ctop">${CP?'<button id="cback">‹ Atr
  $('cfgin').innerHTML=top+h}
 let PINSET=false;
 $('cfgin').addEventListener('input',e=>{const x=e.target;if(x.dataset.cc){D.cats[x.dataset.cc].c=x.value;save();render(true)}if(x.dataset.cn){D.cats[x.dataset.cn].n=x.value.trim()||DEFCATS[x.dataset.cn]?.n||'Tipo';save();render(true)}});
-$('cfgin').addEventListener('change',async e=>{const x=e.target,m={cauto:'auto',cfest:'fest',cwn:'wn',cmomc:'momc',choyb:'hoyb'},bm={bst:'st',btl:'tl',bsv:'sv',bsn:'sn',bnl:'nl',blp:'lp'};
+$('cfgin').addEventListener('input',e=>{const x=e.target,f={cga:'a',cgm:'m',cgb:'b'}[x.id];if(!f)return;gradCfg()[f]=x.value;PF.bg='mio';PF.th='ninguno';PF.auto=false;savePF();applyTheme();const pv=document.querySelector('.gprev');if(pv){pv.style.background=gradCss();pv.setAttribute('aria-pressed','true');pv.textContent='✓ En uso'}});
+$('cfgin').addEventListener('change',async e=>{const x=e.target;if(x.id==='cgm'){drawCfg();return}if(x.id==='cga'||x.id==='cgb')return;const m={cauto:'auto',cfest:'fest',cwn:'wn',cmomc:'momc',choyb:'hoyb'},bm={bst:'st',btl:'tl',bsv:'sv',bsn:'sn',bnl:'nl',blp:'lp'};
  if(bm[x.id]){bars()[bm[x.id]]=x.checked;savePF();render(true);drawCfg();return}
  if(m[x.id]){PF[m[x.id]]=x.checked;savePF();render(true);drawCfg();if(x.id==='cmomc')resub();return}
  if(x.id==='cpush'){x.disabled=true;const ok=x.checked?await pushOn():(await pushOff(),false);x.disabled=false;drawCfg();return}
@@ -1259,6 +1269,10 @@ $('cfgin').addEventListener('click',async e=>{const t=e.target.closest('button')
  if(t.id==='breset'){PF.bars=JSON.parse(JSON.stringify(DEFBARS));savePF();render(true);return drawCfg()}
  if(t.dataset.pv!==undefined){const pk=t.closest('[data-pk]').dataset.pk;PF[pk]=t.dataset.pv;savePF();if(pk==='view'&&PF.view!=='last'){U.n=PF.view;saveUI()}render(true);return drawCfg()}
  if(t.dataset.th){PF.th=t.dataset.th;PF.auto=false;savePF();applyTheme();return drawCfg()}
+ if(t.dataset.momp){PF.momp=t.dataset.momp;savePF();render(true);return drawCfg()}
+ if(t.hasAttribute('data-ginv')){const g=gradCfg();[g.a,g.b]=[g.b,g.a];PF.bg='mio';PF.th='ninguno';PF.auto=false;savePF();applyTheme();return drawCfg()}
+ if(t.dataset.gdir){gradCfg().d=t.dataset.gdir;PF.bg='mio';PF.th='ninguno';PF.auto=false;savePF();applyTheme();return drawCfg()}
+ if(t.hasAttribute('data-gm0')){gradCfg().m='';savePF();applyTheme();return drawCfg()}
  if(t.dataset.bg){PF.bg=t.dataset.bg;PF.th='ninguno';PF.auto=false;savePF();applyTheme();return drawCfg()}
  if(t.id==='cpill')return plOpen();
  if(t.id==='ptest'){try{const r=await fn({action:'test',endpoint:PF.ep});toast(r&&r.ok?'Aviso de prueba enviado':'No ha llegado. Desactiva y vuelve a activar los avisos')}catch(_){toast('No se pudo. ¿Están hechos los pasos en Supabase?')}return}
