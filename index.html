@@ -142,7 +142,9 @@ body.tr #views,body.tr #scr,body.tr #navb,body.tr #hoyb,body.tr #prev,body.tr #t
 .addg b{font-size:15px;font-weight:900;line-height:1.15}.addg small{font-size:12px;color:var(--soft);font-weight:700;line-height:1.25}
 .edtop{display:flex;align-items:center;gap:8px}.edtop h3{flex:1}.edtop button{background:var(--sub);border-radius:11px;min-height:38px;padding:0 12px;font-weight:900}
 .undl{position:absolute;bottom:0;height:max(2.5px,calc(var(--fs) * .3));background:var(--c);border-radius:9px;z-index:1;pointer-events:none}
-.lt{position:relative;font-weight:900;font-size:calc(var(--fs) * .85);text-align:center;line-height:1}
+.swb{background:var(--sub);border-radius:14px;min-height:34px;padding:0 12px;font-weight:800;font-size:13px}
+.swl{display:grid;gap:6px;max-height:46vh;overflow:auto}.swl button{display:flex;align-items:center;gap:10px;min-height:44px;border-radius:12px;background:var(--bg);padding:0 12px;font-weight:800;text-align:left;border:2px solid transparent}.swl button[aria-pressed=true]{border-color:var(--ink)}.swl i{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;color:#fff;font-style:normal;font-weight:900;font-size:14px}
+.lt{cursor:pointer;position:relative;font-weight:900;font-size:calc(var(--fs) * .85);text-align:center;line-height:1}
 .lt.mine{color:#fff}
 .dd{position:relative;text-align:center;font-weight:800;font-size:var(--fs);line-height:1;padding:calc(var(--fs) * .15) 0 calc(var(--fs) * .3)}
 .dd .num{display:inline-grid;place-items:center;width:1.75em;height:1.75em;border-radius:50%}
@@ -449,7 +451,7 @@ body.tr #views,body.tr #scr,body.tr #navb,body.tr #hoyb,body.tr #prev,body.tr #t
 <script src="config.js"></script>
 <script>
 {
-const APPV='20261226100519';
+const APPV='20261226101541';
 const CFG=window.AGENDA||{};
 const $=id=>document.getElementById(id);
 const MES=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'],WS=['dom','lun','mar','mié','jue','vie','sáb'],WL=['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
@@ -604,7 +606,7 @@ function month(y,m){const f=new Date(y,m,1),l=new Date(y,m+1,0),tk=todayK(),cur=
   h+=runs(blk,'blkb')+runs(und,'undl')+runs(strk,'strk');
   for(let i=0;i<7;i++){const d=add(w,i),k=ks[i];if(d.getMonth()!==m){h+='<span></span>';continue}const ev=evOf(k),mc=momEv(k).length,r=mc?'var(--mom)':ev.length?pcol(ev[0]):null;
    h+=`<span class="dd${fill[i]?' on':''}${r?' ring':''}${PF.fest&&festOf(d.getFullYear())[k]?' fest':''}${noteDays().has(k)?' hn':''}${k===tk?' today':''}${U.n==='1'&&k===U.sel?' sel':''}" data-day="${k}" style="${r?'--r:'+r:''}"><span class="num">${d.getDate()}</span></span>`}
-  h+=own?`<span class="lt${mine?' mine':''}" style="${mine?'':'color:'+per(own).c}" title="Mamá con ${esc(per(own).n)}">${esc(per(own).l||own)}</span>`:'<span></span>';h+='</div>'}
+  h+=own?`<span class="lt${mine?' mine':''}" data-msw="${K(w)}" role="button" style="${mine?'':'color:'+per(own).c}" title="Mamá con ${esc(per(own).n)}. Toca para cambiar la semana">${esc(per(own).l||own)}${(M.swaps||{})[K(w)]?'<sup>*</sup>':''}</span>`:'<span></span>';h+='</div>'}
  return h+'</div>'}
 function cal(o={}){const ms=o.ms||months(),c=o.cols||cols(),W=($('scr').clientWidth||innerWidth)-20,cw=W/c;
  let fs=Math.max(6,Math.min(19,cw/(21+(PF.wn?1.3:0))*SZ()));if(o.full){const rows=Math.ceil(ms.length/c),H=$('scr').clientHeight-30;fs=Math.max(6,Math.min(fs,H/rows/9.5))}
@@ -643,7 +645,7 @@ const nextL=()=>{const t=todayK(),R=rowsFor(t,K(add(new Date(),400)),{mom:false}
 const weekDays=()=>{const m=monday(P(U.sel));return [...Array(7)].map((_,i)=>add(m,i))};
 function wrows(){const tk=todayK();const ds=weekDays();let h='<div class="wr">'+ds.map(d=>{const k=K(d),p=perOf(k),ev=evOf(k),mc=momEv(k),o=momOf(k);const c=p?pcol(p):'transparent';
  return `<button class="wd${k===tk?' today':''}" style="--c:${c}" data-day="${k}"><span class="bar"></span><span class="d"><small>${WS[d.getDay()]}</small>${d.getDate()}</span><span class="e">${p?`<span class="pb">${esc(perName(p))}</span>`:''}${ev.map(e=>`<span style="--c:${pcol(e)}">${e.t?e.t+' ':''}${evTxt(k,e)}</span>`).join('')}${mc.map(e=>`<span style="--c:var(--mom)">${e.t?esc(e.t)+' ':''}Mamá: ${esc(e.x)}</span>`).join('')}</span>${o==='M'?'<span class="mm" style="--c:var(--M)">M</span>':''}</button>`}).join('')+'</div>';
- const o=momWeek(ds[0]);if(o)h+=`<div class="list"><h4>Esta semana mamá está con ${o==='M'?'contigo':esc(per(o).n)}</h4></div>`;return h}
+ const o=momWeek(ds[0]);if(o)h+=`<div class="list"><h4 style="display:flex;align-items:center;gap:8px">Esta semana mamá está con ${o==='M'?'contigo':esc(per(o).n)}${(M.swaps||{})[K(ds[0])]?' *':''}<span style="flex:1"></span><button class="swb" data-msw="${K(ds[0])}">⇄ Cambiar</button></h4></div>`;return h}
 const H0=7,H1=23;
 function hgrid(ds){const tk=todayK(),hh=ds.length===1?44:34;let h=`<div class="hg" style="--cols:${ds.length};--hh:${hh}px">`;
  h+='<div class="hrow"><span></span>'+ds.map(d=>`<span class="hh${K(d)===tk?' today':''}" data-day="${K(d)}"><small>${WS[d.getDay()]}</small>${d.getDate()}</span>`).join('')+'</div>';
@@ -704,6 +706,7 @@ function goView(n){const toDay=n==='w'||n==='d';
   if(!toDay&&!multi()){const s=P(U.sel);U.a=s.getFullYear()*12+s.getMonth()}
   U.n=n;saveUI();return render()}
 function docClick(e){const t=e.target;
+ const msw=t.closest('[data-msw]');if(msw){e.stopPropagation();return openSwapM(msw.dataset.msw)}
  const rd=t.closest('#scr [data-rdone]');if(rd){e.preventDefault();return remDone(rd.dataset.rdone)}
  const no=t.closest('#scr [data-ntopen]');if(no){U.tab='n';NS.v='note';NS.id=no.dataset.ntopen;NS.ed=false;saveUI();return render()}
  if(t.closest('#dnnew'))return newNote({day:U.sel});
@@ -840,6 +843,28 @@ $('edin').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)
    putEv(o);if(ED.ty!=='tarea')warn=clash(ED.k,o.t,o.e,o.id);if(ED.sendml&&!ED.ml&&(ED.ty==='ev'||ED.ty==='plan')){const kk=ED.k;setTimeout(()=>toEkipo(kk,o),900)}}
   save();closeSheets();render(true);toast(warn?`Guardado. Ojo: choca con el bloqueo "${warn}"`:'Guardado')}});
 /* casilla de tarea en las listas */
+let SW=null;
+const fdS=k=>{const d=P(k);return d.getDate()+' '+MES[d.getMonth()].slice(0,3).toLowerCase()};
+function openSwapM(k){ED=null;RE=null;SW={k,o:'',why:'',busy:false};drawSwapM();openSheet('ed')}
+function drawSwapM(){const k=SW.k,own=momWeek(P(k)),sw=(M.swaps||{})[k],nm=o=>o?(o==='M'?'Tú':per(o).n):'nadie',chip=o=>`<i style="background:${o?per(o).c:'#999'}">${o?esc(per(o).l||o):'·'}</i>`;
+ let h=`<div class="edtop"><h3>Semana de mamá</h3></div><p class="swl" style="margin:0 0 8px;font-weight:800;display:flex;align-items:center;gap:8px">${chip(own)} Semana del ${fdS(k)}: ${esc(nm(own))}</p>`;
+ if(sw){h+=`<p class="hint">Ya está cambiada con la semana del ${fdS(sw.o)}${sw.why?' (motivo: '+esc(sw.why)+')':''}.</p><div class="acts"><button class="del" id="swundo">${SW.busy?'Guardando…':'Deshacer el cambio'}</button><button id="swclose">Cerrar</button></div>`}
+ else{const L=[];for(let i=-4;i<=30;i++){const w=add(P(k),7*i),wk=K(w),o=momWeek(w);if(!i||!o||o===own||(M.swaps||{})[wk])continue;L.push([wk,o])}
+  h+=`<div class="sl">¿Con qué semana la cambias?</div><div class="swl">${L.map(([wk,o])=>`<button data-swo="${wk}" aria-pressed="${SW.o===wk}">${chip(o)}<span>Semana del ${fdS(wk)} · ${esc(nm(o))}</span></button>`).join('')||'<p class="empty">No hay otras semanas para cambiar.</p>'}</div>
+  <label>Motivo (opcional)<input type="text" id="swwhy" value="${esc(SW.why)}" maxlength="80" placeholder="Ej.: viaje, médico…"></label>
+  <p class="hint">Se cambia también en Ekipo ML y les sale a Agustín y Natalia.</p>
+  <div class="acts"><button class="go" id="swok" ${SW.o&&!SW.busy?'':'disabled'}>${SW.busy?'Guardando…':'Cambiar semanas'}</button><button id="swclose">Cancelar</button></div>`}
+ $('edin').innerHTML=h+'<p id="swm" class="empty" role="status"></p>'}
+async function swapRpc(a,b,why,undo){if(!sb||!SESS){$('swm').textContent='Sin conexión: no se puede cambiar ahora.';return}
+ SW.busy=true;drawSwapM();const msg=undo?`Cambio de semana deshecho: ${fdS(a)} ⇄ ${fdS(b)} (desde Agenda M)`:`Cambio de semana: ${fdS(a)} ⇄ ${fdS(b)}${why?' ('+why+')':''} (desde Agenda M)`;
+ const {error}=await sb.rpc('agenda_cambia_semanas',{sa:a,sb:b,motivo:why||'',aviso:msg,deshacer:!!undo});SW.busy=false;
+ if(error){drawSwapM();$('swm').textContent=/function|schema cache|not find/i.test(error.message||'')?'Falta activar esto en Supabase: abre la página de ayuda (apartado 1).':'No se ha podido cambiar: '+error.message;return}
+ const {data}=await sb.from('estado').select('data').eq('id',1).maybeSingle();if(data)applyMom(data.data);SW=null;closeSheets();render(true);toast(undo?'Cambio deshecho, también en Ekipo ML':'Semanas cambiadas, también en Ekipo ML')}
+$('edin').addEventListener('click',e=>{if(!SW||!$('swm'))return;const t=e.target.closest('button');if(!t)return;
+ if(t.dataset.swo){SW.why=($('swwhy')||{}).value||SW.why;SW.o=t.dataset.swo;return drawSwapM()}
+ if(t.id==='swclose'){SW=null;return closeSheets()}
+ if(t.id==='swok'&&SW.o){SW.why=($('swwhy')||{}).value||'';return swapRpc(SW.k,SW.o,SW.why.trim(),false)}
+ if(t.id==='swundo'){const sw=(M.swaps||{})[SW.k];if(sw)return swapRpc(SW.k,sw.o,'',true)}});
 async function toEkipo(k,o){const tx=o.x+(o.l?' ('+o.l+')':''),d=P(k),fd=d.getDate()+' '+MES[d.getMonth()].slice(0,3).toLowerCase();
  if(!sb||!SESS){toast('Sin conexión: no se ha podido pasar a Ekipo ML');return}
  const {error}=await sb.rpc('agenda_a_ekipo',{dia:k,hora:o.t||'',texto:tx,aviso:`Cita nueva el ${fd}${o.t?' a las '+o.t:''}: ${tx} (desde Agenda M)`});
@@ -1330,7 +1355,7 @@ async function flush(){clearTimeout(timer);if(!sb||!SESS||!dirty)return;const cu
 addEventListener('visibilitychange',()=>{if(document.hidden)flush();else{pull();drawLogo()}});addEventListener('online',()=>{if(dirty)flush();pull()});
 const editing=()=>dirty||!!document.querySelector('.sheet.open')||['tkt','nt','nb','nti','rqi','rq','nq','resi','rex','ren'].includes(document.activeElement?.id);
 function applyMine(d){if(!d||typeof d!=='object')return;D=d;D.cats??=JSON.parse(JSON.stringify(DEFCATS));D.per??=[];D.ev??={};D.notes??={};NDs=null;if(migrate())setTimeout(save,50);lastSent=canon(D);try{localStorage.setItem('agenda-m-data',JSON.stringify(D))}catch(e){}}
-function applyMom(d){if(!d||typeof d!=='object')return;M={weeks:d.weeks||{},days:d.days||{},free:d.free||{},events:d.events||{},people:d.people||{}};try{localStorage.setItem('agenda-m-mama',JSON.stringify(M))}catch(e){}syncColors()}
+function applyMom(d){if(!d||typeof d!=='object')return;M={weeks:d.weeks||{},days:d.days||{},free:d.free||{},events:d.events||{},people:d.people||{},swaps:d.swaps||{}};try{localStorage.setItem('agenda-m-mama',JSON.stringify(M))}catch(e){}syncColors()}
 let subbed=false;
 async function pull(){if(!sb||!SESS)return;
  const [a,b]=await Promise.all([sb.from('agenda').select('data,updated_at').eq('user_id',SESS.user.id).maybeSingle(),sb.from('estado').select('data').eq('id',1).maybeSingle()]);
