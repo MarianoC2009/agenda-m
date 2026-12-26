@@ -32,6 +32,9 @@ header{padding:calc(8px + env(safe-area-inset-top)) 10px 6px;max-width:1400px;wi
 .views{display:flex;gap:4px;margin-top:8px}
 .views button{flex:1;border-radius:10px;padding:4px 2px;font-weight:800;font-size:13px;background:var(--card);min-height:36px}
 .views button[aria-pressed=true]{background:var(--btn);color:var(--btnt)}
+.views button{display:flex;align-items:center;justify-content:center;gap:0}.views .vch{font-style:normal;font-size:11px;padding:6px 3px 6px 5px;margin:-6px -2px -6px 2px;opacity:.75}
+#vmenu{position:fixed;z-index:60;background:var(--card);border-radius:14px;box-shadow:0 8px 30px #0004;padding:6px;display:grid;gap:4px;min-width:130px}
+#vmenu button{min-height:42px;border-radius:10px;font-weight:800;text-align:left;padding:0 14px;background:var(--bg)}#vmenu button[aria-pressed=true]{background:var(--btn);color:var(--btnt)}
 #scr{flex:1;overflow:auto;padding:8px 10px 14px;width:100%;max-width:1400px;margin:0 auto;display:flex;flex-direction:column;gap:10px;overscroll-behavior:contain}
 nav{background:var(--card);border-top:1px solid var(--hl);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
 nav .in{display:flex;justify-content:space-around;max-width:700px;margin:0 auto}
@@ -441,7 +444,7 @@ body.tr #views,body.tr #scr,body.tr #navb,body.tr #hoyb,body.tr #prev,body.tr #t
 <script src="config.js"></script>
 <script>
 {
-const APPV='20261226095021';
+const APPV='20261226095313';
 const CFG=window.AGENDA||{};
 const $=id=>document.getElementById(id);
 const MES=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'],WS=['dom','lun','mar','mié','jue','vie','sáb'],WL=['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
@@ -561,6 +564,8 @@ const I={
  hours:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 3v18M3 9h18M3 15h18"/></svg>',
  note:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h5"/></svg>'};
 const VIEWS=[['12','Año'],['6','6 m'],['4','4 m'],['2','2 m'],['1','Mes'],['w','Sem'],['d','Día']];
+const VGRP=[['12','6','4','2','1'],['w','d']],VLONG={'12':'Año entero','6':'6 meses','4':'4 meses','2':'2 meses','1':'1 mes','w':'Semana','d':'Día'};
+const vAlt=k=>{const g=VGRP.find(g=>g.includes(k))||[];return g.filter(x=>x!==k&&!bars().views.includes(x))};
 const OPTS={
  '12':[['cal','Calendario'],['sum','Resumen'],['per','Periodos'],['line','Línea']],
  '6':[['cal','Calendario'],['per','Periodos'],['next','Próximos']],
@@ -667,7 +672,7 @@ function render(keep){const tr=U.tab==='r'||U.tab==='n',pg=$('pg');document.body
  pg.hidden=true;
  const m=mode(),sc=$('scr'),st=sc.scrollTop;
  inRender=true;try{if(typeof drawHoy==='function')drawHoy()}finally{inRender=false}$('ttl').textContent=title();
- $('views').innerHTML=VIEWS.filter(v=>bars().views.includes(v[0])).sort((x,y)=>bars().views.indexOf(x[0])-bars().views.indexOf(y[0])).map(([k,t])=>`<button data-n="${k}" aria-pressed="${k===U.n}">${t}</button>`).join('');
+ $('views').innerHTML=VIEWS.filter(v=>bars().views.includes(v[0])).sort((x,y)=>bars().views.indexOf(x[0])-bars().views.indexOf(y[0])).map(([k,t])=>`<button data-n="${k}" aria-pressed="${k===U.n}">${t}${vAlt(k).length?`<i class="vch" data-vch="${k}" aria-label="Más opciones">▾</i>`:''}</button>`).join('');
  sc.innerHTML=R[U.n][m]();sc.style.overflow=ROLL()?'hidden':'auto';if(ROLL())fillRoll();sc.scrollTop=keep?st:0;
  $('nav').innerHTML=OPTS[U.n].map(([k,t])=>`<button class="nb" data-m="${k}" aria-pressed="${k===m}"><span class="icb">${I[k]}</span>${t}</button>`).join('');
  const nt=$('nt');if(nt)nt.addEventListener('input',()=>{const v=nt.value;if(v.trim())D.notes[U.sel]=v;else delete D.notes[U.sel];save()});
@@ -677,12 +682,20 @@ function render(keep){const tr=U.tab==='r'||U.tab==='n',pg=$('pg');document.body
 function shift(dir){if(ROLL()&&L&&$('grid')){$('grid').scrollBy({top:dir*L.rows*L.stride,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});return}if(U.n==='w')U.sel=K(add(P(U.sel),7*dir));else if(U.n==='d')U.sel=K(add(P(U.sel),dir));else{U.a+=dir*(+U.n);U.a=Math.max(0,U.a)}render()}
 function goToday(){const n=new Date();U.a=n.getFullYear()*12+n.getMonth();U.sel=todayK();render()}
 function openDay(k){U.sel=k;const d=P(k);U.a=d.getFullYear()*12+d.getMonth();U.n='d';saveUI();render()}
+function vMenuClose(){const m=$('vmenu');if(m)m.remove()}
+function vMenu(k,btn){vMenuClose();const m=document.createElement('div');m.id='vmenu';m.innerHTML=[k,...vAlt(k)].sort((a,b)=>VIEWS.findIndex(v=>v[0]===a)-VIEWS.findIndex(v=>v[0]===b)).map(x=>`<button data-vpick="${x}" data-vfrom="${k}" aria-pressed="${x===k}">${VLONG[x]}</button>`).join('');document.body.appendChild(m);const r=btn.getBoundingClientRect();m.style.top=(r.bottom+6)+'px';m.style.left=Math.max(8,Math.min(innerWidth-m.offsetWidth-8,r.left+r.width/2-m.offsetWidth/2))+'px'}
+document.addEventListener('pointerdown',e=>{if($('vmenu')&&!e.target.closest('#vmenu,[data-vch]'))vMenuClose()},true);
 document.addEventListener('click',e=>{const t=e.target;
- const v=t.closest('#views [data-n]');if(v){const n=v.dataset.n,toDay=n==='w'||n==='d';
+ const vc=t.closest('[data-vch]');if(vc){e.stopPropagation();const k=vc.dataset.vch;if($('vmenu')&&$('vmenu').querySelector(`[data-vfrom="${k}"]`))return vMenuClose();return vMenu(k,vc.closest('button'))}
+ const vp=t.closest('#vmenu [data-vpick]');if(vp){const B=bars(),i=B.views.indexOf(vp.dataset.vfrom),n=vp.dataset.vpick;if(i>=0&&n!==vp.dataset.vfrom){B.views[i]=n;savePF()}vMenuClose();return goView(n)}
+ const v=t.closest('#views [data-n]');if(v)return goView(v.dataset.n);
+ const b=t.closest('#nav [data-m]');if(b){U.modes[U.n]=b.dataset.m;saveUI();modesOpen(false);return render()}
+ docClick(e)});
+function goView(n){const toDay=n==='w'||n==='d';
   if(toDay&&multi()){const ms=months().map(x=>x[0]*12+x[1]),am=k=>{const d=P(k);return d.getFullYear()*12+d.getMonth()};if(ms.includes(am(todayK())))U.sel=todayK();else if(!ms.includes(am(U.sel)))U.sel=K(new Date(Math.floor(ms[0]/12),ms[0]%12,1))}
   if(!toDay&&!multi()){const s=P(U.sel);U.a=s.getFullYear()*12+s.getMonth()}
   U.n=n;saveUI();return render()}
- const b=t.closest('#nav [data-m]');if(b){U.modes[U.n]=b.dataset.m;saveUI();modesOpen(false);return render()}
+function docClick(e){const t=e.target;
  const rd=t.closest('#scr [data-rdone]');if(rd){e.preventDefault();return remDone(rd.dataset.rdone)}
  const no=t.closest('#scr [data-ntopen]');if(no){U.tab='n';NS.v='note';NS.id=no.dataset.ntopen;NS.ed=false;saveUI();return render()}
  if(t.closest('#dnnew'))return newNote({day:U.sel});
@@ -690,7 +703,7 @@ document.addEventListener('click',e=>{const t=e.target;
  const op=t.closest('#scr [data-open]');if(op)return openEd(op.dataset.open);
  const dd=t.closest('#scr [data-day]');if(dd&&!(dd.classList.contains('dd')&&!dd.closest('.tapd'))){if(U.n==='d'&&dd.classList.contains('hh'))return;return openDay(dd.dataset.day)}
  const g=t.closest('#scr [data-go]');if(g&&U.n!=='1'){U.a=+g.dataset.go;U.n='1';saveUI();return render()}
-});
+}
 $('prev').onclick=()=>shift(-1);$('next').onclick=()=>shift(1);$('today').onclick=goToday;
 $('add').onclick=()=>{if(U.tab==='r'){const o={};if(RS.v.startsWith('l:'))o.l=RS.v.slice(2);if(RS.v==='hoy')o.d=todayK();if(RS.v==='fl')o.fl=1;if(RS.v==='urg')o.urg=1;return newRem(o)}if(U.tab==='n')return newNote({});openEd(null)};$('logo').onclick=openCfg;
 addEventListener('keydown',e=>{if(e.target.closest('input,textarea,select')||document.querySelector('.sheet.open'))return;if(e.key==='ArrowLeft')shift(-1);if(e.key==='ArrowRight')shift(1)});
