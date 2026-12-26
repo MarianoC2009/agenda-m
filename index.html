@@ -367,6 +367,8 @@ body.tr #views,body.tr #scr,body.tr #navb,body.tr #hoyb,body.tr #prev,body.tr #t
 .sheet .tgl2{display:flex;color:var(--ink);font-size:15px;font-weight:800}
 .tgl2 small{display:block;font-size:12.5px;color:var(--soft);font-weight:700}
 .tgl2 input{width:24px;height:24px;flex:none}
+.rlem{font-style:normal;font-size:17px;line-height:1}.rlics{display:flex;flex-wrap:wrap;gap:6px}.rlics button{width:42px;height:42px;border-radius:12px;background:var(--bg);font-size:21px;border:2px solid transparent}.rlics button.on{border-color:var(--ink)}
+#tabs .tem{font-size:21px;line-height:23px;height:23px}
 .sb2{background:var(--sub);border-radius:11px;min-height:40px;padding:0 14px;font-weight:900;flex:none}
 .cin{min-height:40px;border:2px solid var(--hl);border-radius:12px;background:var(--bg);padding:4px 10px;font-weight:800}
 .avErr{background:#fde7e7;color:#b71c1c;border-radius:12px;padding:8px 12px;font-weight:800;font-size:14px;margin:0;user-select:text;-webkit-user-select:text}
@@ -447,7 +449,7 @@ body.tr #views,body.tr #scr,body.tr #navb,body.tr #hoyb,body.tr #prev,body.tr #t
 <script src="config.js"></script>
 <script>
 {
-const APPV='20261226095851';
+const APPV='20261226100519';
 const CFG=window.AGENDA||{};
 const $=id=>document.getElementById(id);
 const MES=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'],WS=['dom','lun','mar','mié','jue','vie','sáb'],WL=['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
@@ -856,7 +858,7 @@ function tabCat(){return [...Object.keys(TABN).map(k=>[k,TABN[k]]),...rlists().m
 const tabName=k=>k.startsWith('l:')?(rlists().find(l=>'l:'+l.id===k)||{n:'Lista'}).n:TABN[k]||k;
 function tabAct(){const T=bars().tabs;if(U.tab==='r'){if(RS.v==='hoy'&&T.includes('h'))return 'h';if(T.includes(RS.v))return RS.v;return 'r'}if(U.tab==='c'&&T.includes('dd')&&U.n==='d'&&U.sel===todayK())return 'dd';return U.tab}
 function drawTabs(){const B=bars(),a=tabAct(),cl=document.body.classList;cl.toggle('nt',!B.st);cl.toggle('nv',!B.sv);cl.toggle('nn',!B.sn);cl.toggle('ntl',!B.tl);cl.toggle('nnl',!B.nl);cl.toggle('lp',!!B.lp&&B.sn);
- $('tabs').innerHTML=B.tabs.filter(k=>!k.startsWith('l:')||rlists().some(l=>'l:'+l.id===k)).map(k=>{const isL=k.startsWith('l:'),c=isL?(rlists().find(l=>'l:'+l.id===k)||{}).c:'';return `<button data-tab="${k}"${k==='c'&&B.lp&&B.sn&&B.st?' class="lph"':''} aria-pressed="${a===k}" aria-label="${esc(tabName(k))}"${c?` style="--lc:${c}"`:''}>${SV(TABI[isL?'l':k]).replace('width="18" height="18"','width="23" height="23"')}<span>${esc(tabName(k))}</span></button>`}).join('')}
+ $('tabs').innerHTML=B.tabs.filter(k=>!k.startsWith('l:')||rlists().some(l=>'l:'+l.id===k)).map(k=>{const isL=k.startsWith('l:'),c=isL?(rlists().find(l=>'l:'+l.id===k)||{}).c:'';return `<button data-tab="${k}"${k==='c'&&B.lp&&B.sn&&B.st?' class="lph"':''} aria-pressed="${a===k}" aria-label="${esc(tabName(k))}"${c?` style="--lc:${c}"`:''}>${isL&&(rlists().find(l=>'l:'+l.id===k)||{}).ic?`<i class="tem">${rlists().find(l=>'l:'+l.id===k).ic}</i>`:SV(TABI[isL?'l':k]).replace('width="18" height="18"','width="23" height="23"')}<span>${esc(tabName(k))}</span></button>`}).join('')}
 function setTab(t){
  if(t==='s'){plOpen();plSeg();return}if(t==='a'){$('add').onclick();return}if(t==='cf'){openCfg();return}
  if(t==='h'){U.tab='r';RS.v='hoy';saveUI();closeSheets();return render()}
@@ -876,6 +878,7 @@ const rems=()=>Array.isArray(D.rem)?D.rem:(D.rem=[]);
 const rlists=()=>{if(!Array.isArray(D.rl)||!D.rl.length)D.rl=[{id:'inbox',n:'Recordatorios',c:'#8d6e63'}];return D.rl};
 const notes=()=>Array.isArray(D.nt)?D.nt:(D.nt=[]);
 const nfolds=()=>Array.isArray(D.nf)?D.nf:(D.nf=['Mamá','Casa','Médico','Ideas']);
+const RLIC=['🛒','🏠','👵','💊','🩺','🍽️','🎁','💼','📚','✈️','🚗','🔧','💰','🐶','🌱','🎉','⭐','❤️','📌','📞','🧺','👕','🎄','⚽'];
 const rlOf=id=>rlists().find(l=>l.id===id)||rlists()[0];
 function migrate(){let ch=false;rlists();
  if(Array.isArray(D.lists)&&D.lists.length){for(const l of D.lists){const id='l'+l.id;if(!D.rl.some(x=>x.id===id))D.rl.push({id,n:l.n,c:l.c});(l.it||[]).forEach(i=>rems().push({id:uid(),x:i.x,l:id,dn:i.d?Date.now():0,cr:Date.now()}))}delete D.lists;ch=true}
@@ -926,12 +929,12 @@ function drawRem(){const pg=$('pg');let h='';
   h=`<label class="srch">${SV('<circle cx="11" cy="11" r="6"/><path d="M20 20l-4-4"/>')}<input id="rq" type="search" placeholder="Buscar en recordatorios y listas" value="${esc(RS.q)}" aria-label="Buscar"></label>`;
   if(q){const L=rems().filter(r=>(r.x+' '+(r.n||'')).toLowerCase().includes(q)).sort(rSort);h+=`<div class="rcard">${L.map(r=>rItem(r,true)).join('')||'<p class="empty">No hay nada con eso.</p>'}</div>`}
   else{h+=`<div class="smg">${SMART.map(([k,n,c,ic])=>{const L=smartOf(k);return `<button data-rv="${k}"><span class="ic" style="background:${c}">${SV(ic).replace('currentColor','#fff')}</span><b>${k==='dn'?'':L.length}</b><span class="l">${n}</span></button>`}).join('')}</div>
-   <div class="rlh"><b>Mis listas</b></div><div class="rcard">${rlists().map(l=>{const n=rems().filter(r=>rOpen(r)&&rlOf(r.l).id===l.id).length;return `<button class="rl" data-rv="l:${l.id}"><span class="ic" style="background:${l.c}">${SV('<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/>').replace('currentColor','#fff')}</span><span class="n">${esc(l.n)}</span><span class="c">${n}</span><span class="c">›</span></button>`}).join('')}<button class="rl add" id="rlnew">+ Nueva lista</button></div>`}
+   <div class="rlh"><b>Mis listas</b></div><div class="rcard">${rlists().map(l=>{const n=rems().filter(r=>rOpen(r)&&rlOf(r.l).id===l.id).length;return `<button class="rl" data-rv="l:${l.id}"><span class="ic" style="background:${l.c}">${l.ic?`<i class="rlem">${l.ic}</i>`:SV('<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/>').replace('currentColor','#fff')}</span><span class="n">${esc(l.n)}</span><span class="c">${n}</span><span class="c">›</span></button>`}).join('')}<button class="rl add" id="rlnew">+ Nueva lista</button></div>`}
   pg.innerHTML=h;return}
  const isL=RS.v.startsWith('l:'),l=isL?rlOf(RS.v.slice(2)):null,sm=SMART.find(s=>s[0]===RS.v)||['','','#4a3428'],c=isL?l.c:sm[2];
  let L=isL?rems().filter(r=>rlOf(r.l).id===l.id&&(RS.sd||rOpen(r))):smartOf(RS.v);L=L.slice().sort(isL?((a,b)=>(!!a.dn-!!b.dn)||rSort(a,b)):RS.v==='dn'?(a,b)=>b.dn-a.dn:rSort);
- h=`<div class="rtop"><button id="rback">‹ Recordatorios</button><span style="flex:1"></span>${isL?`<button id="rsd">${RS.sd?'Ocultar hechos':'Mostrar hechos'}</button><button id="rledit" aria-label="Editar lista">⋯</button>`:''}</div><h2 class="rh" style="color:${c}">${esc(isL?l.n:sm[1])}</h2>`;
- if(isL&&RS.le)h+=`<div class="rcard rle"><label>Nombre<input type="text" id="rlname" value="${esc(l.n)}" maxlength="40"></label><div class="cols">${PAL.map(x=>`<button data-rlc="${x}" class="${l.c===x?'on':''}" style="--c:${x}" aria-label="Color ${x}"></button>`).join('')}</div>${l.id!=='inbox'?`<button id="rldel" class="del">${RS.ld?'¿Seguro? Se borran sus recordatorios. Toca otra vez':'Borrar lista'}</button>`:''}</div>`;
+ h=`<div class="rtop"><button id="rback">‹ Recordatorios</button><span style="flex:1"></span>${isL?`<button id="rsd">${RS.sd?'Ocultar hechos':'Mostrar hechos'}</button><button id="rledit" aria-label="Editar lista">⋯</button>`:''}</div><h2 class="rh" style="color:${c}">${isL&&l.ic?l.ic+' ':''}${esc(isL?l.n:sm[1])}</h2>`;
+ if(isL&&RS.le)h+=`<div class="rcard rle"><label>Nombre<input type="text" id="rlname" value="${esc(l.n)}" maxlength="40"></label><div class="cols">${PAL.map(x=>`<button data-rlc="${x}" class="${l.c===x?'on':''}" style="--c:${x}" aria-label="Color ${x}"></button>`).join('')}</div><div class="sl">Icono</div><div class="rlics"><button data-rlic="" class="${l.ic?'':'on'}" aria-label="Sin icono">☰</button>${RLIC.map(x=>`<button data-rlic="${x}" class="${l.ic===x?'on':''}">${x}</button>`).join('')}</div>${l.id!=='inbox'?`<button id="rldel" class="del">${RS.ld?'¿Seguro? Se borran sus recordatorios. Toca otra vez':'Borrar lista'}</button>`:''}</div>`;
  const G=rGroups(L,isL?'':RS.v);
  h+=G.map(([g,X])=>(g?`<div class="rgh">${esc(g)}</div>`:'')+`<div class="rcard">${X.map(r=>rItem(r,!isL)).join('')}</div>`).join('')||`<p class="empty">${RS.v==='hoy'?'Nada para hoy. 🎉':'No hay nada aquí.'}</p>`;
  if(RS.v!=='dn')h+=`<form id="rqa" class="rqa"><span class="rc" style="--c:${c};border-style:dashed"></span><input id="rqi" type="text" placeholder="Nuevo… (ej.: llamar a Agustín mañana a las 10)" aria-label="Nuevo recordatorio" enterkeyhint="done" autocomplete="off"></form><div id="rqc" class="rqc"></div>`;
@@ -947,6 +950,7 @@ $('pg').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)re
  if(t.id==='rsd'){RS.sd=!RS.sd;return drawRem()}
  if(t.id==='rledit'){RS.le=!RS.le;RS.ld=false;return drawRem()}
  if(t.id==='rlnew'){const l={id:uid(),n:'Nueva lista',c:PAL[rlists().length%PAL.length]};rlists().push(l);save();RS.v='l:'+l.id;RS.le=true;drawRem();setTimeout(()=>{const i=$('rlname');if(i){i.focus();i.select()}},30);return}
+ if(t.dataset.rlic!==undefined){const l=rlOf(RS.v.slice(2));if(t.dataset.rlic)l.ic=t.dataset.rlic;else delete l.ic;save();drawTabs();return drawRem()}
  if(t.dataset.rlc){const l=rlOf(RS.v.slice(2));l.c=t.dataset.rlc;save();return drawRem()}
  if(t.id==='rldel'){if(!RS.ld){RS.ld=true;return drawRem()}const id=RS.v.slice(2);D.rl=rlists().filter(l=>l.id!==id);D.rem=rems().filter(r=>r.l!==id);RS.v='home';save();drawRem();return toast('Lista borrada')}
  if(t.dataset.ntopen){NS.v='note';NS.id=t.dataset.ntopen;NS.ed=false;return drawNotes()}
@@ -968,7 +972,8 @@ $('pg').addEventListener('input',e=>{if(e.target.id==='rq'){RS.q=e.target.value;
  if(e.target.id==='rqi'){$('rqc').innerHTML=qChips(parseQ(e.target.value));return}
  if(e.target.id==='nq'){NS.q=e.target.value;const p=e.target.selectionStart;drawNotes();const i=$('nq');i.focus();i.setSelectionRange(p,p);return}
  if(e.target.id==='nti'||e.target.id==='nb'){const n=curNote();if(!n)return;if(e.target.id==='nti')n.ti=e.target.value;else n.b=e.target.value;n.up=Date.now();save()}});
-$('pg').addEventListener('change',e=>{if(e.target.id==='rlname'){const l=rlOf(RS.v.slice(2));l.n=e.target.value.trim()||'Lista';save();drawRem()}
+$('pg').addEventListener('input',e=>{if(e.target.id==='rlname'){const l=rlOf(RS.v.slice(2));l.n=e.target.value.trim()||'Lista';const h=document.querySelector('#pg .rh');if(h)h.textContent=(l.ic?l.ic+' ':'')+l.n;save()}});
+$('pg').addEventListener('change',e=>{if(e.target.id==='rlname'){drawTabs()}
  const n=curNote();if(!n)return;if(e.target.id==='nfsel'){n.f=e.target.value;if(!n.f)delete n.f;save();drawNotes()}if(e.target.id==='nday'){n.day=e.target.value;if(!n.day)delete n.day;NDs=null;save();drawNotes()}});
 
 /* ---------- detalle del recordatorio ---------- */
