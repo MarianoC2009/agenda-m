@@ -79,6 +79,9 @@ nav .in{display:flex;justify-content:space-around;max-width:700px;margin:0 auto}
 .sgdf{font-size:12px;color:var(--soft);font-weight:700}.sgtip{background:#fff3e0;color:#4a3428;border-radius:12px;padding:10px 12px;font-size:14px;margin:0}
 
 body.nt #tabs,body.nv #views,body.nn #navb{display:none!important}
+body.lp:not(.nt):not(.mopen) #navb{display:none!important}
+body.lp.mopen #navb{position:fixed;left:8px;right:8px;z-index:40;background:var(--card);border-radius:18px;box-shadow:0 8px 30px #0004;padding:6px;max-width:680px;margin:0 auto}
+#tabs button.lph::after{content:'';display:block;width:16px;height:3px;border-radius:2px;background:currentColor;opacity:.35;margin-top:2px}
 body.nt #navb{padding-bottom:calc(6px + env(safe-area-inset-bottom))}
 body.ntl #tabs span{display:none}body.ntl #tabs button{min-height:48px;align-content:center}
 body.nnl .nb{font-size:0;gap:0}
@@ -87,7 +90,7 @@ body.nnl .nb{font-size:0;gap:0}
 .bit button{width:40px;min-height:38px;border-radius:10px;background:var(--sub);font-weight:900}.bit button:disabled{opacity:.3}
 .badd{display:flex;flex-wrap:wrap;gap:6px}.badd button{background:var(--sub);border-radius:18px;min-height:36px;padding:0 12px;font-weight:800;font-size:14px}
 #tabs{display:flex;background:var(--card);border-top:1px solid var(--hl);padding:4px 4px calc(4px + env(safe-area-inset-bottom));justify-content:space-around}
-#tabs button{flex:1;max-width:140px;display:grid;justify-items:center;gap:0;font-size:10.5px;font-weight:800;color:var(--soft);min-height:44px;padding:2px 0}
+#tabs button{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;flex:1;max-width:140px;display:grid;justify-items:center;gap:0;font-size:10.5px;font-weight:800;color:var(--soft);min-height:44px;padding:2px 0}
 #tabs button[aria-pressed=true]{color:var(--ink)}#tabs button[aria-pressed=true] svg{stroke-width:2.6}
 #navb{padding-bottom:4px}
 body.tr #views,body.tr #scr,body.tr #navb,body.tr #hoyb,body.tr #prev,body.tr #today,body.tr #next{display:none!important}
@@ -438,7 +441,7 @@ body.tr #views,body.tr #scr,body.tr #navb,body.tr #hoyb,body.tr #prev,body.tr #t
 <script src="config.js"></script>
 <script>
 {
-const APPV='20261226093304';
+const APPV='20261226095021';
 const CFG=window.AGENDA||{};
 const $=id=>document.getElementById(id);
 const MES=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'],WS=['dom','lun','mar','mié','jue','vie','sáb'],WL=['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
@@ -679,7 +682,7 @@ document.addEventListener('click',e=>{const t=e.target;
   if(toDay&&multi()){const ms=months().map(x=>x[0]*12+x[1]),am=k=>{const d=P(k);return d.getFullYear()*12+d.getMonth()};if(ms.includes(am(todayK())))U.sel=todayK();else if(!ms.includes(am(U.sel)))U.sel=K(new Date(Math.floor(ms[0]/12),ms[0]%12,1))}
   if(!toDay&&!multi()){const s=P(U.sel);U.a=s.getFullYear()*12+s.getMonth()}
   U.n=n;saveUI();return render()}
- const b=t.closest('#nav [data-m]');if(b){U.modes[U.n]=b.dataset.m;saveUI();return render()}
+ const b=t.closest('#nav [data-m]');if(b){U.modes[U.n]=b.dataset.m;saveUI();modesOpen(false);return render()}
  const rd=t.closest('#scr [data-rdone]');if(rd){e.preventDefault();return remDone(rd.dataset.rdone)}
  const no=t.closest('#scr [data-ntopen]');if(no){U.tab='n';NS.v='note';NS.id=no.dataset.ntopen;NS.ed=false;saveUI();return render()}
  if(t.closest('#dnnew'))return newNote({day:U.sel});
@@ -822,20 +825,26 @@ function toggleTask(ref){const [k,id]=ref.split('|'),e=evRaw(k).find(x=>x.id===i
 const TABI={c:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',r:'<circle cx="12" cy="12" r="8"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',n:'<path d="M5 3h10l4 4v14H5z"/><path d="M9 11h6M9 15h6"/>',p:'<rect x="3" y="9" width="18" height="6" rx="3"/><path d="M12 9v6"/>'};
 Object.assign(TABI,{h:'<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>',s:'<path d="M4 20V11M10 20V5M16 20v-7M21 20H3"/>',a:'<path d="M12 5v14M5 12h14"/>',dd:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/><circle cx="12" cy="15" r="2" fill="currentColor"/>',cf:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>',l:'<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/>'});
 const TABN={c:'Calendario',r:'Recordatorios',h:'Hoy',n:'Notas',p:'Pastillero',s:'Seguimiento',a:'Añadir',dd:'Día de hoy',cf:'Ajustes'};
-const DEFBARS={tabs:['c','r','n','p'],views:['12','6','4','2','1','w','d'],st:true,sv:true,sn:true,tl:true,nl:true};
+const DEFBARS={tabs:['c','r','n','p'],views:['12','6','4','2','1','w','d'],st:true,sv:true,sn:true,tl:true,nl:true,lp:true};
 function bars(){PF.bars??={};for(const k in DEFBARS)PF.bars[k]??=JSON.parse(JSON.stringify(DEFBARS[k]));return PF.bars}
 function tabCat(){return [...Object.keys(TABN).map(k=>[k,TABN[k]]),...rlists().map(l=>['l:'+l.id,'Lista · '+l.n])]}
 const tabName=k=>k.startsWith('l:')?(rlists().find(l=>'l:'+l.id===k)||{n:'Lista'}).n:TABN[k]||k;
 function tabAct(){const T=bars().tabs;if(U.tab==='r'){if(RS.v==='hoy'&&T.includes('h'))return 'h';if(T.includes(RS.v))return RS.v;return 'r'}if(U.tab==='c'&&T.includes('dd')&&U.n==='d'&&U.sel===todayK())return 'dd';return U.tab}
-function drawTabs(){const B=bars(),a=tabAct(),cl=document.body.classList;cl.toggle('nt',!B.st);cl.toggle('nv',!B.sv);cl.toggle('nn',!B.sn);cl.toggle('ntl',!B.tl);cl.toggle('nnl',!B.nl);
- $('tabs').innerHTML=B.tabs.filter(k=>!k.startsWith('l:')||rlists().some(l=>'l:'+l.id===k)).map(k=>{const isL=k.startsWith('l:'),c=isL?(rlists().find(l=>'l:'+l.id===k)||{}).c:'';return `<button data-tab="${k}" aria-pressed="${a===k}" aria-label="${esc(tabName(k))}"${c?` style="--lc:${c}"`:''}>${SV(TABI[isL?'l':k]).replace('width="18" height="18"','width="23" height="23"')}<span>${esc(tabName(k))}</span></button>`}).join('')}
+function drawTabs(){const B=bars(),a=tabAct(),cl=document.body.classList;cl.toggle('nt',!B.st);cl.toggle('nv',!B.sv);cl.toggle('nn',!B.sn);cl.toggle('ntl',!B.tl);cl.toggle('nnl',!B.nl);cl.toggle('lp',!!B.lp&&B.sn);
+ $('tabs').innerHTML=B.tabs.filter(k=>!k.startsWith('l:')||rlists().some(l=>'l:'+l.id===k)).map(k=>{const isL=k.startsWith('l:'),c=isL?(rlists().find(l=>'l:'+l.id===k)||{}).c:'';return `<button data-tab="${k}"${k==='c'&&B.lp&&B.sn&&B.st?' class="lph"':''} aria-pressed="${a===k}" aria-label="${esc(tabName(k))}"${c?` style="--lc:${c}"`:''}>${SV(TABI[isL?'l':k]).replace('width="18" height="18"','width="23" height="23"')}<span>${esc(tabName(k))}</span></button>`}).join('')}
 function setTab(t){
  if(t==='s'){plOpen();plSeg();return}if(t==='a'){$('add').onclick();return}if(t==='cf'){openCfg();return}
  if(t==='h'){U.tab='r';RS.v='hoy';saveUI();closeSheets();return render()}
  if(t.startsWith('l:')){U.tab='r';RS.v=t;RS.le=false;saveUI();closeSheets();return render()}
  if(t==='dd'){U.tab='c';U.n='d';U.sel=todayK();const n=new Date();U.a=n.getFullYear()*12+n.getMonth();saveUI();closeSheets();return render()}
  if(t==='p'){plOpen();return}if(U.tab===t&&t==='r'){RS.v='home'}if(U.tab===t&&t==='n'){NS.v='list'}U.tab=t;saveUI();closeSheets();render()}
-$('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)setTab(b.dataset.tab)});
+let lpT=0,lpDone=false;
+function modesOpen(on){const cl=document.body.classList;if(!on){cl.remove('mopen');return}if(U.tab!=='c'||document.body.classList.contains('tr'))setTab('c');cl.add('mopen');$('navb').style.bottom=($('tabs').offsetHeight+8)+'px';try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}}
+$('tabs').addEventListener('pointerdown',e=>{const b=e.target.closest('[data-tab="c"]');lpDone=false;clearTimeout(lpT);if(!b||!document.body.classList.contains('lp'))return;lpT=setTimeout(()=>{lpDone=true;modesOpen(!document.body.classList.contains('mopen'))},450)});
+['pointerup','pointercancel','pointerleave'].forEach(ev=>$('tabs').addEventListener(ev,()=>clearTimeout(lpT)));
+$('tabs').addEventListener('contextmenu',e=>{if(e.target.closest('[data-tab="c"]'))e.preventDefault()});
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(lpDone){lpDone=false;return}modesOpen(false);if(b)setTab(b.dataset.tab)});
+document.addEventListener('pointerdown',e=>{if(document.body.classList.contains('mopen')&&!e.target.closest('#navb,#tabs'))modesOpen(false)},true);
 
 /* ---------- datos de recordatorios y notas + paso desde el formato anterior ---------- */
 const rems=()=>Array.isArray(D.rem)?D.rem:(D.rem=[]);
@@ -1194,7 +1203,7 @@ function drawCfg(){const top=`<div class="ctop">${CP?'<button id="cback">‹ Atr
  else if(CP==='bars'){const B=bars(),ed=(key,cat,max,min)=>{const ch=B[key],nm=k=>(cat.find(c=>c[0]===k)||[0,k])[1];return `<div class="bed">${ch.map((k,i)=>`<div class="bit"><span>${esc(nm(k))}</span><button data-bk="${key}" data-bmv="${esc(k)}" data-d="-1" aria-label="Subir" ${i?'':'disabled'}>▲</button><button data-bk="${key}" data-bmv="${esc(k)}" data-d="1" aria-label="Bajar" ${i<ch.length-1?'':'disabled'}>▼</button><button data-bk="${key}" data-bx="${esc(k)}" aria-label="Quitar" ${ch.length>min?'':'disabled'}>✕</button></div>`).join('')}</div>${ch.length<max?`<div class="badd">${cat.filter(c=>!ch.includes(c[0])).map(([k,n])=>`<button data-bk="${key}" data-badd="${esc(k)}">+ ${esc(n)}</button>`).join('')}</div>`:`<p class="empty">Máximo ${max}. Quita uno para poner otro.</p>`}`};
   h=`<div class="sl">Barra de abajo (pestañas)</div>${tg('bst','Mostrar la barra de pestañas','',B.st)}${tg('btl','Con el nombre debajo','Si lo quitas, solo se ven los iconos',B.tl)}${ed('tabs',tabCat(),6,1)}
   <div class="sl">Barra de vistas (Año, 6 m, Mes…)</div>${tg('bsv','Mostrar la barra de vistas','',B.sv)}${ed('views',VIEWS,7,1)}
-  <div class="sl">Barra de modos (Con lista, Calendario, Lista…)</div>${tg('bsn','Mostrar la barra de modos','Cambia según la vista',B.sn)}${tg('bnl','Con el nombre debajo','',B.nl)}
+  <div class="sl">Barra de modos (Con lista, Calendario, Lista…)</div>${tg('bsn','Mostrar la barra de modos','Cambia según la vista',B.sn)}${tg('blp','Solo al mantener pulsado Calendario','Si lo quitas, la barra se ve siempre',B.lp)}${tg('bnl','Con el nombre debajo','',B.nl)}
   <div class="sl">Otras</div>${tg('choyb','Franja de tomas de hoy','Encima de la barra de abajo, si tienes medicación',PF.hoyb!==false)}
   <button class="plwide" id="breset">Dejar las barras como venían</button>`}
  else if(CP==='most')h=tg('cfest','Festivos de la Comunidad Valenciana','Punto rojo en el día. Los locales de cada pueblo no salen.',PF.fest)+tg('cwn','Números de semana','A la izquierda de cada semana',PF.wn)+tg('cmomc','Citas de mamá','Las que se apuntan en Ekipo ML, solo para verlas',PF.momc)+tg('choyb','Franja de tomas de hoy','Encima de la barra de abajo, si tienes medicación',PF.hoyb!==false);
@@ -1219,7 +1228,7 @@ function drawCfg(){const top=`<div class="ctop">${CP?'<button id="cback">‹ Atr
  $('cfgin').innerHTML=top+h}
 let PINSET=false;
 $('cfgin').addEventListener('input',e=>{const x=e.target;if(x.dataset.cc){D.cats[x.dataset.cc].c=x.value;save();render(true)}if(x.dataset.cn){D.cats[x.dataset.cn].n=x.value.trim()||DEFCATS[x.dataset.cn]?.n||'Tipo';save();render(true)}});
-$('cfgin').addEventListener('change',async e=>{const x=e.target,m={cauto:'auto',cfest:'fest',cwn:'wn',cmomc:'momc',choyb:'hoyb'},bm={bst:'st',btl:'tl',bsv:'sv',bsn:'sn',bnl:'nl'};
+$('cfgin').addEventListener('change',async e=>{const x=e.target,m={cauto:'auto',cfest:'fest',cwn:'wn',cmomc:'momc',choyb:'hoyb'},bm={bst:'st',btl:'tl',bsv:'sv',bsn:'sn',bnl:'nl',blp:'lp'};
  if(bm[x.id]){bars()[bm[x.id]]=x.checked;savePF();render(true);drawCfg();return}
  if(m[x.id]){PF[m[x.id]]=x.checked;savePF();render(true);drawCfg();if(x.id==='cmomc')resub();return}
  if(x.id==='cpush'){x.disabled=true;const ok=x.checked?await pushOn():(await pushOff(),false);x.disabled=false;drawCfg();return}
