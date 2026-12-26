@@ -447,7 +447,7 @@ body.tr #views,body.tr #scr,body.tr #navb,body.tr #hoyb,body.tr #prev,body.tr #t
 <script src="config.js"></script>
 <script>
 {
-const APPV='20261226095708';
+const APPV='20261226095851';
 const CFG=window.AGENDA||{};
 const $=id=>document.getElementById(id);
 const MES=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'],WS=['dom','lun','mar','mié','jue','vie','sáb'],WL=['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
@@ -522,7 +522,7 @@ const per=l=>Object.assign({l},DEFP[l]||{n:l,c:'#999'},(M.people&&M.people[l])||
 const momOf=k=>{const days=M.days||{};if(k in days)return days[k]||'';if((M.free||{})[k.slice(0,7)])return '';return (M.weeks||{})[K(monday(P(k)))]||''};
 const momWeek=w=>(M.weeks||{})[K(w)]||'';
 const momShow=o=>{const m=PF.momp||(PF.momall?'all':'M');return !!o&&m!=='none'&&(o==='M'||m==='all')},momPaint=k=>{const o=momOf(k);return momShow(o)?'var(--'+o+')':null};
-const momEv=k=>PF.momc?((M.events||{})[k]||[]):[];
+const momEv=k=>PF.momc?((M.events||{})[k]||[]).filter(e=>!evRaw(k).some(o=>o.ml&&o.mlx===e.x)):[];
 function syncColors(){const r=document.documentElement;for(const l of ['A','N','M'])r.style.setProperty('--'+l,per(l).c)}
 
 /* ---------- ayudantes de agenda ---------- */
@@ -762,7 +762,7 @@ function openEd(ref){RE=null;
   else ED={kind:'p',id:p.id,a:p.a,b:p.b,x:p.t||'',cat:p.cat,col:p.col||'',st:p.st||'fill',k:p.a,t:'',e:'',pm:pmOf(p.a)}}
  else{const [,k,id]=ref.split(':'),ev=evRaw(k).find(x=>x.id===id);if(!ev)return;const ty=ev.ty||'plan';
   if(ty==='blk')ED={kind:'b',bm:'h',id,ok:k,k,t:ev.t||'',e:ev.e||'',x:ev.x||'',col:ev.col||'',warn:ev.warn!==false,a:k,b:k,pm:pmOf(k),pick:'a'};
-  else ED={kind:'e',ty,id,ok:k,k,t:ev.t||'',e:ev.e||'',x:ev.x||'',l:ev.l||'',cat:ev.cat||'pers',col:ev.col||'',rep:ev.rep||'',sub:ev.sub||'c',ny:!!ev.ny,done:!!ev.done,warn:true,pm:pmOf(k)}}
+  else ED={kind:'e',ty,id,ok:k,k,t:ev.t||'',e:ev.e||'',x:ev.x||'',l:ev.l||'',cat:ev.cat||'pers',col:ev.col||'',rep:ev.rep||'',sub:ev.sub||'c',ny:!!ev.ny,done:!!ev.done,warn:true,pm:pmOf(k),ml:!!ev.ml,mlx:ev.mlx||'',sendml:false}}
  drawEd();openSheet('ed')}
 const dshort=k=>{if(!k)return '—';const d=P(k);return `${WS[d.getDay()]} ${d.getDate()} ${MES[d.getMonth()].slice(0,3).toLowerCase()}`};
 function picker(){const y=Math.floor(ED.pm/12),m=ED.pm%12,f=new Date(y,m,1),l=new Date(y,m+1,0),tk=todayK(),c=ED.col||catC(ED.cat);let h=`<div class="pk" style="--c:${c}"><div class="pkh"><button data-pm="-1" aria-label="Mes anterior">‹</button><b>${MES[m]} ${y}</b><button data-pm="1" aria-label="Mes siguiente">›</button></div><div class="pkg">${'LMXJVSD'.split('').map(x=>`<span class="pkw">${x}</span>`).join('')}`;
@@ -788,7 +788,7 @@ function drawEd(){const K_=ED.kind,ty=ED.ty,p=K_==='p',bl=K_==='b';
  else{const ph={ev:'Dentista, reunión de vecinos…',plan:'Cena con amigos',tarea:'Renovar el DNI',rec:'Llamar al seguro',cump:'Lucía'}[ty]||'';
   if(ty==='cump')body=`<div class="seg">${[['c','Cumpleaños'],['a','Aniversario']].map(([k,t])=>`<button data-sub="${k}" aria-pressed="${ED.sub===k}">${t}</button>`).join('')}</div>`;
   body+=`<label>${ty==='cump'?(ED.sub==='a'?'De qué (boda, novios…)':'De quién'):'Qué'}<input type="text" id="edx" value="${esc(ED.x)}" placeholder="${ph}" maxlength="120"></label>`;
-  if(ty==='ev'||ty==='plan')body+=dayT('Hora (opcional)','Hasta (opcional)')+(ty==='ev'?`<label>Dónde (opcional)<input type="text" id="edl" value="${esc(ED.l)}" placeholder="C/ Mayor 12" maxlength="120"></label>`:'')+`<div><div class="sl">Tipo</div><div class="seg" id="edc">${Object.entries(D.cats).map(([k,cc])=>`<button data-c="${k}" aria-pressed="${k===ED.cat}" style="--c:${cc.c}"><i></i>${esc(cc.n)}</button>`).join('')}</div></div>`;
+  if(ty==='ev'||ty==='plan')body+=dayT('Hora (opcional)','Hasta (opcional)')+(ty==='ev'?`<label>Dónde (opcional)<input type="text" id="edl" value="${esc(ED.l)}" placeholder="C/ Mayor 12" maxlength="120"></label>`:'')+(ED.ml?`<p class="hint">✓ Ya está en las citas de mamá de Ekipo ML. Si cambias algo aquí, cámbialo también en Ekipo ML.</p>`:`<label class="tgl2"><span>👵 Pasar también a Ekipo ML<small>Para cosas de mamá: les sale a Agustín y Natalia en sus citas</small></span><input type="checkbox" id="edml" ${ED.sendml?'checked':''}></label>`)+`<div><div class="sl">Tipo</div><div class="seg" id="edc">${Object.entries(D.cats).map(([k,cc])=>`<button data-c="${k}" aria-pressed="${k===ED.cat}" style="--c:${cc.c}"><i></i>${esc(cc.n)}</button>`).join('')}</div></div>`;
   else if(ty==='rec')body+=dayT('Hora del aviso','')+`<div><div class="sl">Se repite</div>${segB('rep',REP,ED.rep)}</div>`;
   else if(ty==='tarea')body+=`<label>Día<input type="date" id="edd" value="${ED.k}"></label>${ED.id?`<label class="tgl">Hecha<input type="checkbox" id="eddone" ${ED.done?'checked':''}></label>`:''}<p class="hint">Si llega el día y no está hecha, te sigue saliendo hoy hasta que la marques.</p>`;
   else if(ty==='cump')body+=`<label>Fecha${ED.ny?'':' (con el año, para saber cuántos cumple)'}<input type="date" id="edd" value="${ED.k}"></label><label class="tgl">No sé el año<input type="checkbox" id="edny" ${ED.ny?'checked':''}></label><p class="hint">Se repite cada año. Avisa el día antes y el mismo día.</p>`}
@@ -796,7 +796,7 @@ function drawEd(){const K_=ED.kind,ty=ED.ty,p=K_==='p',bl=K_==='b';
  <div class="acts"><button class="go" id="edok">Guardar</button>${ED.id?'<button class="del" id="eddel">Borrar</button>':''}<button id="edno">Cancelar</button></div><p id="edm" class="empty" role="status"></p>`}
 function readEd(){if(!ED)return;const g=id=>$(id)?$(id).value:null,c=id=>$(id)?$(id).checked:null;const x=g('edx');if(x!==null)ED.x=x;
  if(g('edd')!==null)ED.k=g('edd')||ED.k;if(g('edt')!==null)ED.t=g('edt');if(g('ede')!==null)ED.e=g('ede');if(g('edl')!==null)ED.l=g('edl');
- if(c('edwarn')!==null)ED.warn=c('edwarn');if(c('eddone')!==null)ED.done=c('eddone');if(c('edny')!==null)ED.ny=c('edny')}
+ if(c('edwarn')!==null)ED.warn=c('edwarn');if(c('eddone')!==null)ED.done=c('eddone');if(c('edny')!==null)ED.ny=c('edny');if(c('edml')!==null)ED.sendml=c('edml')}
 function clash(k,t,e,selfId){const tm=s=>{const [a,b]=s.split(':').map(Number);return a*60+b};
  const p=D.per.find(p=>p.st==='block'&&p.warn!==false&&k>=p.a&&k<=p.b&&p.id!==selfId);if(p)return p.t||'Bloqueo';
  for(const b of evOf(k))if(b.ty==='blk'&&b.warn!==false&&b.id!==selfId){if(!t||!b.t)return b.x||'Bloqueo';const s=tm(t),f=e?tm(e):s+60,bs=tm(b.t),bf=b.e?tm(b.e):bs+60;if(s<bf&&f>bs)return b.x||'Bloqueo'}
@@ -834,9 +834,15 @@ $('edin').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)
    const o={id:ED.id||uid(),ty:ED.ty,t:ED.ty==='tarea'||ED.ty==='cump'?'':(ED.t||''),x,cat:ED.cat};if(ED.col)o.col=ED.col;
    if((ED.ty==='ev'||ED.ty==='plan')&&ED.e&&ED.t)o.e=ED.e;if(ED.ty==='ev'&&ED.l.trim())o.l=ED.l.trim();
    if(ED.ty==='rec'&&ED.rep)o.rep=ED.rep;if(ED.ty==='cump'){o.rep='y';o.sub=ED.sub;if(ED.ny)o.ny=1}if(ED.ty==='tarea'&&ED.done)o.done=1;
-   putEv(o);if(ED.ty!=='tarea')warn=clash(ED.k,o.t,o.e,o.id)}
+   if(ED.ml){o.ml=1;o.mlx=ED.mlx}
+   putEv(o);if(ED.ty!=='tarea')warn=clash(ED.k,o.t,o.e,o.id);if(ED.sendml&&!ED.ml&&(ED.ty==='ev'||ED.ty==='plan')){const kk=ED.k;setTimeout(()=>toEkipo(kk,o),900)}}
   save();closeSheets();render(true);toast(warn?`Guardado. Ojo: choca con el bloqueo "${warn}"`:'Guardado')}});
 /* casilla de tarea en las listas */
+async function toEkipo(k,o){const tx=o.x+(o.l?' ('+o.l+')':''),d=P(k),fd=d.getDate()+' '+MES[d.getMonth()].slice(0,3).toLowerCase();
+ if(!sb||!SESS){toast('Sin conexión: no se ha podido pasar a Ekipo ML');return}
+ const {error}=await sb.rpc('agenda_a_ekipo',{dia:k,hora:o.t||'',texto:tx,aviso:`Cita nueva el ${fd}${o.t?' a las '+o.t:''}: ${tx} (desde Agenda M)`});
+ if(error){toast(/function|schema cache|not find/i.test(error.message||'')?'Falta activar el paso a Ekipo ML en Supabase (te lo explico en la página de ayuda)':'No se ha podido pasar a Ekipo ML');return}
+ const e=evRaw(k).find(x=>x.id===o.id);if(e){e.ml=1;e.mlx=tx;save()}toast('Pasado a Ekipo ML: ya lo ven tus hermanos');render(true)}
 function toggleTask(ref){const [k,id]=ref.split('|'),e=evRaw(k).find(x=>x.id===id);if(!e)return;if(e.done)delete e.done;else e.done=1;save();render(true);toast(e.done?'Tarea hecha':'Tarea pendiente')}
 
 
